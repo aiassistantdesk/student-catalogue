@@ -217,7 +217,27 @@ export const clearAuthSession = async (): Promise<void> => {
 export const getAllCredentials = async (): Promise<AuthCredentials[]> => {
   try {
     const jsonValue = await AsyncStorage.getItem(AUTH_CREDENTIALS_KEY);
-    return jsonValue != null ? JSON.parse(jsonValue) : [];
+    if (!jsonValue) {
+      return [];
+    }
+
+    const parsed = JSON.parse(jsonValue);
+
+    // Migration: If old format (single object), convert to array
+    if (parsed && !Array.isArray(parsed)) {
+      console.log('Migrating credentials from old format to array');
+      // Old format was {email, password}, convert to [{email, password}]
+      if (parsed.email && parsed.password) {
+        const newFormat = [parsed];
+        await AsyncStorage.setItem(AUTH_CREDENTIALS_KEY, JSON.stringify(newFormat));
+        return newFormat;
+      }
+      // Invalid old data, reset
+      return [];
+    }
+
+    // Already array format
+    return parsed;
   } catch (error) {
     console.error('Error getting credentials:', error);
     return [];

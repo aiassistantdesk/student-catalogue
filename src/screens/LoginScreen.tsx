@@ -23,32 +23,37 @@ export const LoginScreen: React.FC = () => {
   };
 
   const handleLogin = async () => {
+    // Capture values immediately to prevent them from being cleared
+    const emailValue = email;
+    const passwordValue = password;
+    const rememberMeValue = rememberMe;
+
     // Reset errors
     setValidationError(null);
 
     // Validation
-    if (!email.trim()) {
+    if (!emailValue.trim()) {
       setValidationError('Email is required');
       return;
     }
 
-    if (!validateEmail(email)) {
+    if (!validateEmail(emailValue)) {
       setValidationError('Please enter a valid email address');
       return;
     }
 
-    if (!password.trim()) {
+    if (!passwordValue.trim()) {
       setValidationError('Password is required');
       return;
     }
 
-    if (password.length < 6) {
+    if (passwordValue.length < 6) {
       setValidationError('Password must be at least 6 characters');
       return;
     }
 
     // Attempt login
-    const result = await login(email.trim().toLowerCase(), password, rememberMe);
+    const result = await login(emailValue.trim().toLowerCase(), passwordValue, rememberMeValue);
 
     if (!result.success) {
       setValidationError(result.error || 'Failed to login');
