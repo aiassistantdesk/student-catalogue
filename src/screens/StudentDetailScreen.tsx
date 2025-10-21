@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Alert } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, TouchableOpacity, Animated, ScrollView } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
@@ -8,6 +8,7 @@ import { useStudents } from '../contexts/StudentContext';
 import { StudentProfile } from '../components/students/StudentProfile';
 import { Button, Modal } from '../components/ui';
 import { Edit, Trash2, AlertTriangle } from 'lucide-react-native';
+import { toast } from '../components/ui/Toast';
 
 type StudentDetailRouteProp = RouteProp<RootStackParamList, 'StudentDetail'>;
 type StudentDetailNavigationProp = NativeStackNavigationProp<RootStackParamList, 'StudentDetail'>;
@@ -19,7 +20,29 @@ export const StudentDetailScreen: React.FC = () => {
   const { getStudentById, deleteStudent } = useStudents();
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
 
+  // Animation values
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(30)).current;
+  const buttonScaleAnim = useRef(new Animated.Value(1)).current;
+
   const student = getStudentById(studentId);
+
+  useEffect(() => {
+    // Entry animations
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        tension: 50,
+        friction: 8,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
 
   const handleEdit = () => {
     navigation.navigate('EditStudent', { studentId });
@@ -33,13 +56,35 @@ export const StudentDetailScreen: React.FC = () => {
     try {
       await deleteStudent(studentId);
       setDeleteModalVisible(false);
-      Alert.alert('Success', 'Student deleted successfully', [
-        { text: 'OK', onPress: () => navigation.goBack() },
-      ]);
+      toast.success('Student Deleted', `${student?.studentFullName} has been removed`);
+
+      // Delay navigation slightly so user sees the toast
+      setTimeout(() => {
+        navigation.goBack();
+      }, 300);
     } catch (error) {
-      Alert.alert('Error', 'Failed to delete student');
-      console.error(error);
+      console.error('Delete student error:', error);
+      toast.error('Delete Failed', 'Could not delete student. Please try again.');
     }
+  };
+
+  // Animated button press handlers
+  const handleEditPressIn = () => {
+    Animated.spring(buttonScaleAnim, {
+      toValue: 0.9,
+      useNativeDriver: true,
+      speed: 50,
+      bounciness: 4,
+    }).start();
+  };
+
+  const handleEditPressOut = () => {
+    Animated.spring(buttonScaleAnim, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 50,
+      bounciness: 4,
+    }).start();
   };
 
   if (!student) {
@@ -51,7 +96,13 @@ export const StudentDetailScreen: React.FC = () => {
           onBack={() => navigation.goBack()}
         />
         <View className="flex-1 items-center justify-center">
-          <Text className="text-gray-600 text-base">Student not found</Text>
+          <View className="bg-white rounded-2xl p-8 border-2 border-dashed border-gray-300">
+            <AlertTriangle size={48} color="#9ca3af" />
+            <Text className="text-gray-900 text-lg font-semibold mt-4">Student not found</Text>
+            <Text className="text-gray-600 text-sm mt-2">
+              This student may have been deleted
+            </Text>
+          </View>
         </View>
       </View>
     );
@@ -64,26 +115,41 @@ export const StudentDetailScreen: React.FC = () => {
         showBack
         onBack={() => navigation.goBack()}
         rightAction={
-          <View className="flex-row">
-            <TouchableOpacity
-              onPress={handleEdit}
-              className="p-2 mr-2 rounded-lg active:bg-blue-50"
-            >
-              <Edit size={24} color="#2563eb" />
-            </TouchableOpacity>
+          <View className="flex-row gap-2">
+            <Animated.View style={{ transform: [{ scale: buttonScaleAnim }] }}>
+              <TouchableOpacity
+                onPress={handleEdit}
+                onPressIn={handleEditPressIn}
+                onPressOut={handleEditPressOut}
+                className="p-2.5 rounded-lg bg-blue-50 active:bg-blue-100"
+              >
+                <Edit size={22} color="#2563eb" />
+              </TouchableOpacity>
+            </Animated.View>
             <TouchableOpacity
               onPress={handleDeleteRequest}
-              className="p-2 rounded-lg active:bg-red-50"
+              className="p-2.5 rounded-lg bg-red-50 active:bg-red-100"
             >
-              <Trash2 size={24} color="#ef4444" />
+              <Trash2 size={22} color="#ef4444" />
             </TouchableOpacity>
           </View>
         }
       />
 
-      <View className="flex-1 p-4">
-        <StudentProfile student={student} />
-      </View>
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+      >
+        <Animated.View
+          className="p-4"
+          style={{
+            opacity: fadeAnim,
+            transform: [{ translateY: slideAnim }],
+          }}
+        >
+          <StudentProfile student={student} />
+        </Animated.View>
+      </ScrollView>
 
       {/* Delete Confirmation Modal */}
       <Modal
