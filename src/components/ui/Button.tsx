@@ -1,7 +1,15 @@
-import React from 'react';
-import { TouchableOpacity, Text, ActivityIndicator, TouchableOpacityProps } from 'react-native';
+import React, { useState } from 'react';
+import {
+  TouchableOpacity,
+  Text,
+  ActivityIndicator,
+  TouchableOpacityProps,
+  Animated,
+  View
+} from 'react-native';
+import { shadows, ShadowSize } from '../../theme/shadows';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost';
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost' | 'success';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends TouchableOpacityProps {
@@ -9,6 +17,9 @@ interface ButtonProps extends TouchableOpacityProps {
   size?: ButtonSize;
   loading?: boolean;
   fullWidth?: boolean;
+  icon?: React.ReactNode;
+  iconPosition?: 'left' | 'right';
+  shadow?: ShadowSize;
   children: React.ReactNode;
 }
 
@@ -17,38 +28,67 @@ export const Button: React.FC<ButtonProps> = ({
   size = 'md',
   loading = false,
   fullWidth = false,
+  icon,
+  iconPosition = 'left',
+  shadow = 'sm',
   disabled,
   children,
   className = '',
+  onPressIn,
+  onPressOut,
   ...props
 }) => {
+  const [scaleValue] = useState(new Animated.Value(1));
+
+  const handlePressIn = (event: any) => {
+    Animated.spring(scaleValue, {
+      toValue: 0.95,
+      useNativeDriver: true,
+      speed: 50,
+      bounciness: 4,
+    }).start();
+    onPressIn?.(event);
+  };
+
+  const handlePressOut = (event: any) => {
+    Animated.spring(scaleValue, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 50,
+      bounciness: 4,
+    }).start();
+    onPressOut?.(event);
+  };
+
   const getVariantClasses = () => {
     switch (variant) {
       case 'primary':
-        return 'bg-blue-600 active:bg-blue-700';
+        return 'bg-blue-600';
       case 'secondary':
-        return 'bg-gray-600 active:bg-gray-700';
+        return 'bg-gray-600';
       case 'outline':
-        return 'bg-transparent border-2 border-blue-600 active:bg-blue-50';
+        return 'bg-transparent border-2 border-blue-600';
       case 'danger':
-        return 'bg-red-600 active:bg-red-700';
+        return 'bg-red-600';
+      case 'success':
+        return 'bg-green-600';
       case 'ghost':
-        return 'bg-transparent active:bg-gray-100';
+        return 'bg-transparent';
       default:
-        return 'bg-blue-600 active:bg-blue-700';
+        return 'bg-blue-600';
     }
   };
 
   const getSizeClasses = () => {
     switch (size) {
       case 'sm':
-        return 'px-3 py-2 rounded-md';
+        return 'px-3 py-2 rounded-lg';
       case 'md':
-        return 'px-4 py-3 rounded-lg';
+        return 'px-5 py-3 rounded-xl';
       case 'lg':
-        return 'px-6 py-4 rounded-xl';
+        return 'px-6 py-4 rounded-2xl';
       default:
-        return 'px-4 py-3 rounded-lg';
+        return 'px-5 py-3 rounded-xl';
     }
   };
 
@@ -57,6 +97,7 @@ export const Button: React.FC<ButtonProps> = ({
       case 'primary':
       case 'secondary':
       case 'danger':
+      case 'success':
         return 'text-white';
       case 'outline':
         return 'text-blue-600';
@@ -81,36 +122,55 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const isDisabled = disabled || loading;
+  const shadowStyle = shadow !== 'none' ? shadows[shadow] : {};
 
   return (
-    <TouchableOpacity
-      className={`
-        ${getVariantClasses()}
-        ${getSizeClasses()}
-        ${fullWidth ? 'w-full' : ''}
-        ${isDisabled ? 'opacity-50' : ''}
-        flex-row items-center justify-center
-        ${className}
-      `}
-      disabled={isDisabled}
-      {...props}
+    <Animated.View
+      style={{
+        transform: [{ scale: scaleValue }],
+        width: fullWidth ? '100%' : undefined,
+      }}
     >
-      {loading ? (
-        <ActivityIndicator
-          size="small"
-          color={variant === 'outline' || variant === 'ghost' ? '#2563eb' : '#ffffff'}
-        />
-      ) : (
-        <Text
-          className={`
-            ${getTextVariantClasses()}
-            ${getTextSizeClasses()}
-            font-semibold
-          `}
-        >
-          {children}
-        </Text>
-      )}
-    </TouchableOpacity>
+      <TouchableOpacity
+        className={`
+          ${getVariantClasses()}
+          ${getSizeClasses()}
+          ${isDisabled ? 'opacity-50' : 'opacity-100'}
+          flex-row items-center justify-center
+          ${className}
+        `}
+        style={shadowStyle}
+        disabled={isDisabled}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        activeOpacity={0.8}
+        {...props}
+      >
+        {loading ? (
+          <ActivityIndicator
+            size="small"
+            color={variant === 'outline' || variant === 'ghost' ? '#2563eb' : '#ffffff'}
+          />
+        ) : (
+          <View className="flex-row items-center justify-center">
+            {icon && iconPosition === 'left' && (
+              <View className="mr-2">{icon}</View>
+            )}
+            <Text
+              className={`
+                ${getTextVariantClasses()}
+                ${getTextSizeClasses()}
+                font-semibold
+              `}
+            >
+              {children}
+            </Text>
+            {icon && iconPosition === 'right' && (
+              <View className="ml-2">{icon}</View>
+            )}
+          </View>
+        )}
+      </TouchableOpacity>
+    </Animated.View>
   );
 };

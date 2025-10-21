@@ -16,10 +16,9 @@ export const AddStudentScreen: React.FC = () => {
 
   const handleSubmit = async (data: CreateStudentInput) => {
     try {
-      await addStudent(data);
-      Alert.alert('Success', 'Student added successfully', [
-        { text: 'OK', onPress: () => navigation.goBack() },
-      ]);
+      const newStudent = await addStudent(data);
+      // Navigate to student detail page after successful save
+      navigation.replace('StudentDetail', { studentId: newStudent.id });
     } catch (error) {
       Alert.alert('Error', 'Failed to add student');
       throw error;

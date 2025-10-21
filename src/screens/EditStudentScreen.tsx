@@ -23,9 +23,8 @@ export const EditStudentScreen: React.FC = () => {
   const handleSubmit = async (data: CreateStudentInput) => {
     try {
       await updateStudent({ ...data, id: studentId });
-      Alert.alert('Success', 'Student updated successfully', [
-        { text: 'OK', onPress: () => navigation.goBack() },
-      ]);
+      // Navigate to student detail page after successful save
+      navigation.replace('StudentDetail', { studentId });
     } catch (error) {
       Alert.alert('Error', 'Failed to update student');
       throw error;

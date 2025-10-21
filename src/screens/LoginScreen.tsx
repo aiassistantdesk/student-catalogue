@@ -23,40 +23,56 @@ export const LoginScreen: React.FC = () => {
   };
 
   const handleLogin = async () => {
-    // Capture values immediately to prevent them from being cleared
-    const emailValue = email;
-    const passwordValue = password;
-    const rememberMeValue = rememberMe;
+    // Prevent default form submission behavior
+    try {
+      // Capture values immediately to prevent them from being cleared
+      const emailValue = email;
+      const passwordValue = password;
+      const rememberMeValue = rememberMe;
 
-    // Reset errors
-    setValidationError(null);
+      console.log('Login button pressed with:', { emailValue, passwordValue });
 
-    // Validation
-    if (!emailValue.trim()) {
-      setValidationError('Email is required');
-      return;
-    }
+      // Reset errors
+      setValidationError(null);
 
-    if (!validateEmail(emailValue)) {
-      setValidationError('Please enter a valid email address');
-      return;
-    }
+      // Validation
+      if (!emailValue.trim()) {
+        console.log('Validation failed: Email is required');
+        setValidationError('Email is required');
+        return;
+      }
 
-    if (!passwordValue.trim()) {
-      setValidationError('Password is required');
-      return;
-    }
+      if (!validateEmail(emailValue)) {
+        console.log('Validation failed: Invalid email format');
+        setValidationError('Please enter a valid email address');
+        return;
+      }
 
-    if (passwordValue.length < 6) {
-      setValidationError('Password must be at least 6 characters');
-      return;
-    }
+      if (!passwordValue.trim()) {
+        console.log('Validation failed: Password is required');
+        setValidationError('Password is required');
+        return;
+      }
 
-    // Attempt login
-    const result = await login(emailValue.trim().toLowerCase(), passwordValue, rememberMeValue);
+      if (passwordValue.length < 6) {
+        console.log('Validation failed: Password too short');
+        setValidationError('Password must be at least 6 characters');
+        return;
+      }
 
-    if (!result.success) {
-      setValidationError(result.error || 'Failed to login');
+      console.log('Attempting login...');
+      // Attempt login
+      const result = await login(emailValue.trim().toLowerCase(), passwordValue, rememberMeValue);
+
+      if (!result.success) {
+        console.log('Login failed:', result.error);
+        setValidationError(result.error || 'Failed to login');
+      } else {
+        console.log('Login successful');
+      }
+    } catch (error) {
+      console.error('Error in handleLogin:', error);
+      setValidationError('An unexpected error occurred');
     }
   };
 

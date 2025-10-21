@@ -112,10 +112,16 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const updateStudent = async (input: UpdateStudentInput): Promise<Student> => {
     try {
+      console.log('=== UPDATE STUDENT DEBUG ===');
+      console.log('Update input:', input);
+
       const existingStudent = students.find((s) => s.id === input.id);
       if (!existingStudent) {
+        console.error('Student not found with id:', input.id);
         throw new Error('Student not found');
       }
+
+      console.log('Existing student:', existingStudent);
 
       // Recalculate age if birthDate is updated
       const age = input.birthDate
@@ -129,13 +135,18 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
         updatedAt: new Date().toISOString(),
       };
 
+      console.log('Updated student:', updatedStudent);
+
       const updatedStudents = students.map((s) =>
         s.id === input.id ? updatedStudent : s
       );
 
+      console.log('Saving to storage...');
       await saveStudentsToStorage(updatedStudents);
+      console.log('Successfully saved!');
       return updatedStudent;
     } catch (err) {
+      console.error('Error updating student:', err);
       setError('Failed to update student');
       throw err;
     }
@@ -158,21 +169,52 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
   const applyFiltersAndSort = () => {
     let result = [...students];
 
+    console.log('=== STUDENT FILTERING DEBUG ===');
+    console.log('Total students in storage:', students.length);
+    console.log('All students:', students.map(s => ({
+      name: s.studentFullName,
+      class: s.classStandard,
+      division: s.division,
+      academicYear: s.academicYear
+    })));
+    console.log('Current session:', currentSession);
+
     // Apply teacher-specific filters first (class and academic year) if session exists
     if (currentSession) {
       const teacher = currentSession.teacher;
       const academicYear = currentSession.academicYear;
 
+      console.log('Teacher class:', teacher.classStandard);
+      console.log('Teacher division:', teacher.division);
+      console.log('Current academic year:', academicYear);
+
       // Filter by teacher's class
       result = result.filter((s) => s.classStandard === teacher.classStandard);
+      console.log('After class filter:', result.length, 'students');
+      console.log('Students after class filter:', result.map(s => ({
+        name: s.studentFullName,
+        class: s.classStandard,
+        division: s.division,
+        academicYear: s.academicYear
+      })));
 
-      // Filter by teacher's division if specified
+      // Filter by teacher's division if specified (case-insensitive)
       if (teacher.division) {
-        result = result.filter((s) => s.division === teacher.division);
+        result = result.filter((s) =>
+          s.division?.toLowerCase() === teacher.division?.toLowerCase()
+        );
+        console.log('After division filter:', result.length, 'students');
+        console.log('Students after division filter:', result.map(s => ({
+          name: s.studentFullName,
+          division: s.division,
+          academicYear: s.academicYear
+        })));
       }
 
-      // Filter by current academic year if student has one
-      result = result.filter((s) => !s.academicYear || s.academicYear === academicYear);
+      // Filter by current academic year - ONLY show students from the selected year
+      result = result.filter((s) => s.academicYear === academicYear);
+      console.log('After academic year filter:', result.length, 'students');
+      console.log('Filtered students:', result.map(s => ({ name: s.studentFullName, year: s.academicYear })));
     }
 
     // Apply search filter

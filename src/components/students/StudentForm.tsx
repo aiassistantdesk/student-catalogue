@@ -154,6 +154,18 @@ export const StudentForm: React.FC<StudentFormProps> = ({
     { label: 'O-', value: 'O-' },
   ];
 
+  // Generate academic year options (current year - 2 to current year + 3)
+  const currentYear = new Date().getFullYear();
+  const academicYearOptions: SelectOption[] = [];
+  for (let i = -2; i <= 3; i++) {
+    const startYear = currentYear + i;
+    const endYear = startYear + 1;
+    academicYearOptions.push({
+      label: `${startYear}-${endYear}`,
+      value: `${startYear}-${endYear}`,
+    });
+  }
+
   return (
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
       {/* Photo Section */}
@@ -263,14 +275,13 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         control={control}
         name="academicYear"
         render={({ field: { onChange, value } }) => (
-          <Input
+          <Select
             label="Academic Year"
             value={value}
-            onChangeText={onChange}
+            options={academicYearOptions}
+            onChange={onChange}
             error={errors.academicYear?.message}
             required
-            placeholder="e.g., 2024-2025"
-            editable={false}
           />
         )}
       />
