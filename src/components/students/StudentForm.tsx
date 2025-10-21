@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Platform } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as ImagePicker from 'expo-image-picker';
 import { Input, Select, SelectOption, Button, Avatar } from '../ui';
+import { toast } from '../ui/Toast';
 import { studentSchema, StudentFormData } from '../../utils/validation';
 import { Student, CreateStudentInput } from '../../types/student';
 import { calculateAge } from '../../utils/helpers';
@@ -88,13 +89,13 @@ export const StudentForm: React.FC<StudentFormProps> = ({
 
   const pickImage = async () => {
     if (Platform.OS === 'web') {
-      Alert.alert('Note', 'Image upload is available on mobile devices');
+      toast.info('Not Available', 'Image upload is available on mobile devices');
       return;
     }
 
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Please grant camera roll permission');
+      toast.error('Permission Required', 'Please grant camera roll permission');
       return;
     }
 
@@ -120,7 +121,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       };
       await onSubmit(submitData);
     } catch (error) {
-      Alert.alert('Error', 'Failed to save student');
+      toast.error('Save Failed', 'Could not save student information');
       console.error(error);
     } finally {
       setLoading(false);

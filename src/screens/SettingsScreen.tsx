@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Text, TouchableOpacity, Alert, Platform, Share } from 'react-native';
+import { View, ScrollView, Text, TouchableOpacity, Platform, Share } from 'react-native';
 import * as FileSystem from 'expo-file-system';
 import * as DocumentPicker from 'expo-document-picker';
 import { useStudents } from '../contexts/StudentContext';
 import { useTeacher } from '../contexts/TeacherContext';
 import { Button, Modal, ProfileMenu } from '../components/ui';
+import { toast } from '../components/ui/Toast';
 import {
   Trash2,
   Download,
@@ -29,9 +30,9 @@ export const SettingsScreen: React.FC = () => {
     try {
       await clearAllData();
       setClearModalVisible(false);
-      Alert.alert('Success', 'All data cleared successfully');
+      toast.success('Data Cleared', 'All student data has been removed');
     } catch (error) {
-      Alert.alert('Error', 'Failed to clear data');
+      toast.error('Clear Failed', 'Could not clear data. Please try again.');
       console.error(error);
     }
   };
@@ -49,7 +50,7 @@ export const SettingsScreen: React.FC = () => {
         link.download = `students-export-${new Date().getTime()}.json`;
         link.click();
         URL.revokeObjectURL(url);
-        Alert.alert('Success', 'Students exported successfully');
+        toast.success('Export Successful', `Exported ${students.length} students`);
       } else {
         // For mobile: Share
         await Share.share({
@@ -58,7 +59,7 @@ export const SettingsScreen: React.FC = () => {
         });
       }
     } catch (error) {
-      Alert.alert('Error', 'Failed to export data');
+      toast.error('Export Failed', 'Could not export student data');
       console.error(error);
     }
   };
@@ -66,7 +67,7 @@ export const SettingsScreen: React.FC = () => {
   const handleImportData = async () => {
     try {
       if (Platform.OS === 'web') {
-        Alert.alert('Info', 'Import is available on mobile devices');
+        toast.info('Not Available', 'Import is available on mobile devices');
         return;
       }
 
@@ -82,9 +83,9 @@ export const SettingsScreen: React.FC = () => {
       const content = await FileSystem.readAsStringAsync(fileUri);
       await importStudentsFromJSON(content);
       await refreshStudents();
-      Alert.alert('Success', 'Students imported successfully');
+      toast.success('Import Successful', 'Students imported successfully');
     } catch (error) {
-      Alert.alert('Error', 'Failed to import data: ' + (error as Error).message);
+      toast.error('Import Failed', 'Failed to import data: ' + (error as Error).message);
       console.error(error);
     }
   };
@@ -132,9 +133,9 @@ export const SettingsScreen: React.FC = () => {
         await addStudent(student);
       }
 
-      Alert.alert('Success', `Added ${sampleStudents.length} sample students`);
+      toast.success('Sample Data Added', `Added ${sampleStudents.length} sample students`);
     } catch (error) {
-      Alert.alert('Error', 'Failed to generate sample data');
+      toast.error('Generation Failed', 'Could not generate sample data');
       console.error(error);
     }
   };

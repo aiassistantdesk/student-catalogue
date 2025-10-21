@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ArrowLeft } from 'lucide-react-native';
 import { useTeacher } from '../contexts/TeacherContext';
 import { TeacherForm, TeacherFormData } from '../components/teachers/TeacherForm';
+import { toast } from '../components/ui/Toast';
 
 export const ProfileScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -14,11 +15,13 @@ export const ProfileScreen: React.FC = () => {
     setIsSubmitting(true);
     try {
       await updateTeacherProfile(data);
-      Alert.alert('Success', 'Profile updated successfully!');
-      navigation.goBack();
+      toast.success('Profile Updated', 'Your information has been saved');
+      setTimeout(() => {
+        navigation.goBack();
+      }, 300);
     } catch (error: any) {
       console.error('Error updating profile:', error);
-      Alert.alert('Error', 'Failed to update profile. Please try again.');
+      toast.error('Update Failed', 'Could not save profile changes');
     } finally {
       setIsSubmitting(false);
     }

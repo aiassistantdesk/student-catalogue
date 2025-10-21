@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Modal as RNModal, ScrollView, Alert, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Modal as RNModal, ScrollView, Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../../contexts/AuthContext';
@@ -7,6 +7,7 @@ import { useTeacher } from '../../contexts/TeacherContext';
 import { RootStackParamList } from '../../navigation/types';
 import { User, LogOut, Calendar, BookOpen, School, Mail, Phone, ChevronDown, AlertTriangle, Edit } from 'lucide-react-native';
 import { Select, SelectOption } from './Select';
+import { toast } from './Toast';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -26,22 +27,7 @@ export const ProfileMenu: React.FC = () => {
   }
 
   const handleLogout = () => {
-    if (Platform.OS === 'web') {
-      setLogoutConfirmVisible(true);
-    } else {
-      Alert.alert(
-        'Logout',
-        'Are you sure you want to logout?',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Logout',
-            style: 'destructive',
-            onPress: performLogout,
-          },
-        ]
-      );
-    }
+    setLogoutConfirmVisible(true);
   };
 
   const performLogout = async () => {
@@ -49,12 +35,9 @@ export const ProfileMenu: React.FC = () => {
       await logout();
       setMenuVisible(false);
       setLogoutConfirmVisible(false);
+      toast.success('Logged Out', 'See you next time!');
     } catch (error) {
-      if (Platform.OS === 'web') {
-        alert('Failed to logout. Please try again.');
-      } else {
-        Alert.alert('Error', 'Failed to logout. Please try again.');
-      }
+      toast.error('Logout Failed', 'Could not logout. Please try again.');
     }
   };
 
@@ -63,9 +46,9 @@ export const ProfileMenu: React.FC = () => {
       await changeAcademicYear(selectedYear);
       setYearModalVisible(false);
       setMenuVisible(false);
-      Alert.alert('Success', `Academic year changed to ${selectedYear}`);
+      toast.success('Year Changed', `Academic year changed to ${selectedYear}`);
     } catch (error) {
-      Alert.alert('Error', 'Failed to change academic year');
+      toast.error('Change Failed', 'Could not change academic year');
     }
   };
 
