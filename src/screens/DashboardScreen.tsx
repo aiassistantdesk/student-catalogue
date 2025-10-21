@@ -1,41 +1,151 @@
-import React from 'react';
-import { View, ScrollView, Text, TouchableOpacity, Image } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, ScrollView, Text, TouchableOpacity, Animated, RefreshControl } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useStudents } from '../contexts/StudentContext';
 import { useTeacher } from '../contexts/TeacherContext';
-import { LoadingSpinner, ProfileMenu } from '../components/ui';
-import { Users, UserPlus, GraduationCap } from 'lucide-react-native';
+import { ProfileMenu, SkeletonCard, Button } from '../components/ui';
+import { Users, UserPlus, GraduationCap, TrendingUp, Sparkles } from 'lucide-react-native';
+import { shadows } from '../theme/shadows';
 
 export const DashboardScreen: React.FC = () => {
-  const { students, loading: studentsLoading } = useStudents();
+  const { students, loading: studentsLoading, refreshStudents } = useStudents();
   const { currentSession, loading: teacherLoading } = useTeacher();
   const navigation = useNavigation();
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Animation values
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(30)).current;
+  const [countUpValues, setCountUpValues] = useState({
+    total: 0,
+    male: 0,
+    female: 0,
+  });
+
+  const totalStudents = students.length;
+  const maleStudents = students.filter((s) => s.gender === 'male').length;
+  const femaleStudents = students.filter((s) => s.gender === 'female').length;
+
+  useEffect(() => {
+    if (!studentsLoading && !teacherLoading) {
+      // Fade in and slide up animation
+      Animated.parallel([
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 600,
+          useNativeDriver: true,
+        }),
+        Animated.spring(slideAnim, {
+          toValue: 0,
+          tension: 50,
+          friction: 8,
+          useNativeDriver: true,
+        }),
+      ]).start();
+
+      // Count up animation
+      animateCountUp();
+    }
+  }, [studentsLoading, teacherLoading, students.length]);
+
+  const animateCountUp = () => {
+    const duration = 800;
+    const steps = 25;
+    const stepDuration = duration / steps;
+
+    let currentStep = 0;
+    const interval = setInterval(() => {
+      currentStep++;
+      const progress = currentStep / steps;
+
+      setCountUpValues({
+        total: Math.floor(totalStudents * progress),
+        male: Math.floor(maleStudents * progress),
+        female: Math.floor(femaleStudents * progress),
+      });
+
+      if (currentStep >= steps) {
+        clearInterval(interval);
+        setCountUpValues({
+          total: totalStudents,
+          male: maleStudents,
+          female: femaleStudents,
+        });
+      }
+    }, stepDuration);
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await refreshStudents();
+    setRefreshing(false);
+  };
+
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  };
+
+  const getGreetingEmoji = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return '☀️';
+    if (hour < 18) return '👋';
+    return '🌙';
+  };
 
   if (studentsLoading || teacherLoading) {
     return (
       <View className="flex-1 bg-gray-50">
-        <LoadingSpinner fullScreen message="Loading dashboard..." />
+        {/* Header Skeleton */}
+        <View className="bg-white px-6 py-4 border-b border-gray-200">
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center flex-1">
+              <View className="w-7 h-7 bg-gray-200 rounded" />
+              <View className="ml-3 flex-1">
+                <View className="h-5 w-32 bg-gray-200 rounded mb-1" />
+                <View className="h-3 w-24 bg-gray-200 rounded" />
+              </View>
+            </View>
+          </View>
+        </View>
+
+        <ScrollView className="flex-1 px-6 py-6">
+          {/* Title Skeleton */}
+          <View className="h-8 w-40 bg-gray-200 rounded mb-6" />
+
+          {/* Stats Skeleton */}
+          <View className="flex-row mb-6">
+            {[1, 2, 3].map((i) => (
+              <View key={i} className="flex-1 bg-white p-6 rounded-2xl border border-gray-200 mr-3 last:mr-0">
+                <View className="h-4 w-20 bg-gray-200 rounded mb-2" />
+                <View className="h-10 w-16 bg-gray-200 rounded" />
+              </View>
+            ))}
+          </View>
+
+          {/* Recent Students Skeleton */}
+          <View className="h-6 w-48 bg-gray-200 rounded mb-4" />
+          <SkeletonCard />
+          <SkeletonCard />
+        </ScrollView>
       </View>
     );
   }
 
-  // Calculate statistics
-  const totalStudents = students.length;
-  const maleStudents = students.filter((s) => s.gender === 'male').length;
-  const femaleStudents = students.filter((s) => s.gender === 'female').length;
-  const uniqueClasses = new Set(students.map((s) => s.classStandard)).size;
-
-  // Sort students by created date (most recent first)
-  const recentStudents = [...students].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  ).slice(0, 5);
+  const recentStudents = [...students]
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 5);
 
   return (
     <View className="flex-1 bg-gray-50">
-      {/* Header */}
-      <View className="bg-white px-6 py-4 flex-row items-center justify-between border-b border-gray-200">
+      {/* Enhanced Header */}
+      <View className="bg-white px-6 py-4 flex-row items-center justify-between border-b border-gray-200" style={shadows.sm}>
         <View className="flex-row items-center">
-          <GraduationCap size={28} color="#3b82f6" />
+          <View className="bg-blue-100 rounded-full p-2">
+            <GraduationCap size={28} color="#3b82f6" />
+          </View>
           <View className="ml-3">
             <Text className="text-xl font-bold text-gray-900">EduClassroom</Text>
             {currentSession && (
@@ -48,97 +158,159 @@ export const DashboardScreen: React.FC = () => {
         <ProfileMenu />
       </View>
 
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Dashboard Title */}
-        <View className="px-6 py-6 flex-row items-center justify-between">
-          <Text className="text-3xl font-bold text-gray-900">Dashboard</Text>
-          <View className="flex-row">
-            <TouchableOpacity
-              onPress={() => navigation.navigate('Students' as never)}
-              className="px-4 py-2.5 bg-white border border-gray-300 rounded-lg flex-row items-center mr-3"
-            >
-              <Users size={18} color="#374151" />
-              <Text className="ml-2 text-sm font-medium text-gray-700">View All Students</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('AddStudent' as never)}
-              className="px-4 py-2.5 bg-blue-600 rounded-lg flex-row items-center"
-            >
-              <UserPlus size={18} color="#fff" />
-              <Text className="ml-2 text-sm font-semibold text-white">Add New Student</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Statistics Cards - Horizontal Grid */}
-        <View className="px-6">
-          <View className="flex-row mb-6">
-            <View className="flex-1 bg-white p-6 rounded-2xl border border-gray-200 mr-3">
-              <Text className="text-sm text-gray-500 mb-1">Total Students</Text>
-              <Text className="text-4xl font-bold text-gray-900">{totalStudents}</Text>
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
+        }
+      >
+        <Animated.View
+          style={{
+            opacity: fadeAnim,
+            transform: [{ translateY: slideAnim }]
+          }}
+        >
+          {/* Welcome Section */}
+          <View className="px-6 pt-6 pb-4">
+            <View className="flex-row items-center mb-2">
+              <Text className="text-3xl font-bold text-gray-900">{getGreeting()}</Text>
+              <Text className="text-3xl ml-2">{getGreetingEmoji()}</Text>
             </View>
-            <View className="flex-1 bg-white p-6 rounded-2xl border border-gray-200 mr-3">
-              <Text className="text-sm text-gray-500 mb-1">Male Students</Text>
-              <Text className="text-4xl font-bold text-gray-900">{maleStudents}</Text>
-            </View>
-            <View className="flex-1 bg-white p-6 rounded-2xl border border-gray-200">
-              <Text className="text-sm text-gray-500 mb-1">Female Students</Text>
-              <Text className="text-4xl font-bold text-gray-900">{femaleStudents}</Text>
-            </View>
+            {currentSession && (
+              <Text className="text-base text-gray-600">
+                Welcome back, {currentSession.teacher.name}
+              </Text>
+            )}
           </View>
 
-          {/* Recently Added Students */}
-          <Text className="text-2xl font-bold text-gray-900 mb-4">Recently Added Students</Text>
+          {/* Quick Actions */}
+          <View className="px-6 flex-row mb-6">
+            <View className="flex-1 mr-2">
+              <Button
+                variant="outline"
+                onPress={() => navigation.navigate('Students' as never)}
+                icon={<Users size={18} color="#374151" />}
+                shadow="none"
+              >
+                View All
+              </Button>
+            </View>
+            <View className="flex-1 ml-2">
+              <Button
+                variant="primary"
+                onPress={() => navigation.navigate('AddStudent' as never)}
+                icon={<UserPlus size={18} color="#fff" />}
+              >
+                Add Student
+              </Button>
+            </View>
+          </View>
 
-          {recentStudents.length > 0 ? (
-            <View className="bg-white rounded-2xl p-8 border border-gray-200 mb-6">
-              {recentStudents.map((student, index) => (
-                <TouchableOpacity
-                  key={student.id}
-                  onPress={() => navigation.navigate('StudentDetail' as never, { studentId: student.id } as never)}
-                  className={`flex-row items-center py-4 ${index !== recentStudents.length - 1 ? 'border-b border-gray-100' : ''}`}
-                >
-                  <View className="w-12 h-12 rounded-full bg-blue-100 items-center justify-center">
-                    <Text className="text-lg font-semibold text-blue-600">
-                      {student.studentFullName.split(' ').map(n => n.charAt(0)).slice(0, 2).join('')}
-                    </Text>
+          {/* Animated Statistics Cards */}
+          <View className="px-6">
+            <View className="flex-row mb-6">
+              {/* Total Students Card */}
+              <Animated.View
+                className="flex-1 bg-gradient-to-br from-blue-500 to-blue-600 p-6 rounded-2xl mr-3"
+                style={[shadows.md, { transform: [{ scale: fadeAnim }] }]}
+              >
+                <View className="flex-row items-center mb-2">
+                  <Users size={20} color="rgba(255,255,255,0.8)" />
+                  <Text className="text-sm text-blue-100 ml-2">Total Students</Text>
+                </View>
+                <Text className="text-4xl font-bold text-white mb-1">{countUpValues.total}</Text>
+                {totalStudents > 0 && (
+                  <View className="flex-row items-center">
+                    <TrendingUp size={14} color="#86efac" />
+                    <Text className="text-xs text-blue-100 ml-1">Active</Text>
                   </View>
-                  <View className="flex-1 ml-4">
-                    <Text className="text-base font-semibold text-gray-900">
-                      {student.studentFullName}
-                    </Text>
-                    <Text className="text-sm text-gray-500">Roll No. {student.rollNo}</Text>
-                  </View>
-                  <View className="flex-row">
-                    <View className="px-3 py-1 bg-blue-50 rounded-full">
+                )}
+              </Animated.View>
+
+              {/* Male Students Card */}
+              <Animated.View
+                className="flex-1 bg-white p-6 rounded-2xl border border-gray-200 mr-3"
+                style={[shadows.sm, { transform: [{ scale: fadeAnim }] }]}
+              >
+                <Text className="text-sm text-gray-500 mb-2">Male Students</Text>
+                <Text className="text-4xl font-bold text-gray-900 mb-1">{countUpValues.male}</Text>
+                {totalStudents > 0 && (
+                  <Text className="text-xs text-gray-400">
+                    {Math.round((maleStudents / totalStudents) * 100)}%
+                  </Text>
+                )}
+              </Animated.View>
+
+              {/* Female Students Card */}
+              <Animated.View
+                className="flex-1 bg-white p-6 rounded-2xl border border-gray-200"
+                style={[shadows.sm, { transform: [{ scale: fadeAnim }] }]}
+              >
+                <Text className="text-sm text-gray-500 mb-2">Female Students</Text>
+                <Text className="text-4xl font-bold text-gray-900 mb-1">{countUpValues.female}</Text>
+                {totalStudents > 0 && (
+                  <Text className="text-xs text-gray-400">
+                    {Math.round((femaleStudents / totalStudents) * 100)}%
+                  </Text>
+                )}
+              </Animated.View>
+            </View>
+
+            {/* Recently Added Students */}
+            <View className="flex-row items-center mb-4">
+              <Sparkles size={20} color="#3b82f6" />
+              <Text className="text-2xl font-bold text-gray-900 ml-2">Recently Added</Text>
+            </View>
+
+            {recentStudents.length > 0 ? (
+              <View className="bg-white rounded-2xl p-6 border border-gray-200 mb-6" style={shadows.sm}>
+                {recentStudents.map((student, index) => (
+                  <TouchableOpacity
+                    key={student.id}
+                    onPress={() => navigation.navigate('StudentDetail' as never, { studentId: student.id } as never)}
+                    className={`flex-row items-center py-4 ${index !== recentStudents.length - 1 ? 'border-b border-gray-100' : ''}`}
+                    activeOpacity={0.7}
+                  >
+                    <View className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 items-center justify-center" style={shadows.sm}>
+                      <Text className="text-lg font-bold text-white">
+                        {student.studentFullName.split(' ').map(n => n.charAt(0)).slice(0, 2).join('')}
+                      </Text>
+                    </View>
+                    <View className="flex-1 ml-4">
+                      <Text className="text-base font-semibold text-gray-900">
+                        {student.studentFullName}
+                      </Text>
+                      <Text className="text-sm text-gray-500">Roll No. {student.rollNo}</Text>
+                    </View>
+                    <View className="px-3 py-1.5 bg-blue-50 rounded-lg">
                       <Text className="text-xs font-medium text-blue-600">
                         Class {student.classStandard}{student.division}
                       </Text>
                     </View>
-                  </View>
-                </TouchableOpacity>
-              ))}
-            </View>
-          ) : (
-            <View className="bg-white rounded-2xl p-12 border border-gray-200 items-center mb-6">
-              <Image
-                source={{ uri: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik04MCAzMEg0MEM0MCAzMCAzMCAzMCAzMCA0MFY4MEM0MCA5MCA0MCA5MCA1MCA5MEg4MEM5MCA5MCA5MCA5MCA5MCA4MFY0MEM5MCAzMCA4MCAzMCA4MCAzMFoiIGZpbGw9IiNFNUU3RUIiLz4KPC9zdmc+' }}
-                style={{ width: 120, height: 120 }}
-              />
-              <Text className="text-xl font-semibold text-gray-900 mt-4">No students added yet</Text>
-              <Text className="text-sm text-gray-500 mt-2 text-center">
-                Your recently added students will appear here. Get started by adding a new student to your class list.
-              </Text>
-              <TouchableOpacity
-                onPress={() => navigation.navigate('AddStudent' as never)}
-                className="mt-6 px-6 py-3 bg-blue-600 rounded-lg flex-row items-center"
-              >
-                <UserPlus size={18} color="#fff" />
-                <Text className="ml-2 text-sm font-semibold text-white">Add New Student</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-        </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : (
+              <View className="bg-white rounded-2xl p-12 border-2 border-dashed border-gray-300 items-center mb-6">
+                <View className="w-20 h-20 bg-blue-50 rounded-full items-center justify-center mb-4">
+                  <UserPlus size={40} color="#3b82f6" />
+                </View>
+                <Text className="text-xl font-semibold text-gray-900 mb-2">No students yet</Text>
+                <Text className="text-sm text-gray-500 mb-6 text-center max-w-sm">
+                  Start building your class by adding your first student
+                </Text>
+                <Button
+                  variant="primary"
+                  onPress={() => navigation.navigate('AddStudent' as never)}
+                  icon={<UserPlus size={18} color="#fff" />}
+                >
+                  Add First Student
+                </Button>
+              </View>
+            )}
+          </View>
+        </Animated.View>
       </ScrollView>
     </View>
   );
