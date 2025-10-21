@@ -212,7 +212,7 @@ export const DashboardScreen: React.FC = () => {
             <View className="flex-row mb-6">
               {/* Total Students Card */}
               <Animated.View
-                className="flex-1 bg-gradient-to-br from-blue-500 to-blue-600 p-6 rounded-2xl mr-3"
+                className="flex-1 bg-blue-600 p-6 rounded-2xl mr-3"
                 style={[shadows.md, { transform: [{ scale: fadeAnim }] }]}
               >
                 <View className="flex-row items-center mb-2">
@@ -272,7 +272,7 @@ export const DashboardScreen: React.FC = () => {
                     className={`flex-row items-center py-4 ${index !== recentStudents.length - 1 ? 'border-b border-gray-100' : ''}`}
                     activeOpacity={0.7}
                   >
-                    <View className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 items-center justify-center" style={shadows.sm}>
+                    <View className="w-12 h-12 rounded-full bg-blue-500 items-center justify-center" style={shadows.sm}>
                       <Text className="text-lg font-bold text-white">
                         {student.studentFullName.split(' ').map(n => n.charAt(0)).slice(0, 2).join('')}
                       </Text>

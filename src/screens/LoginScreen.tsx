@@ -148,7 +148,7 @@ export const LoginScreen: React.FC = () => {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900"
+      className="flex-1 bg-gray-900"
     >
       <Animated.View
         className="flex-1 justify-center px-6"

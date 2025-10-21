@@ -92,7 +92,7 @@ export const CreateTeacherScreen: React.FC = () => {
   };
 
   return (
-    <ScrollView className="flex-1 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
+    <ScrollView className="flex-1 bg-gray-900">
       <Animated.View
         className="p-6"
         style={{
