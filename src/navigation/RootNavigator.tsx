@@ -21,13 +21,16 @@ export const RootNavigator: React.FC = () => {
 
   // Show loading screen while checking auth status
   if (authLoading || (isAuthenticated && teacherLoading)) {
+    console.log('RootNavigator: Loading...', { authLoading, teacherLoading, isAuthenticated });
     return (
-      <View className="flex-1 bg-gray-900 justify-center items-center">
+      <View style={{ flex: 1, backgroundColor: '#1f2937', justifyContent: 'center', alignItems: 'center' }}>
         <ActivityIndicator size="large" color="#3b82f6" />
-        <Text className="mt-4 text-gray-400">Loading...</Text>
+        <Text style={{ marginTop: 16, color: '#9ca3af' }}>Loading...</Text>
       </View>
     );
   }
+
+  console.log('RootNavigator: Rendering navigation', { isAuthenticated, isProfileComplete });
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
