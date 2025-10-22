@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, ScrollView, Text, TouchableOpacity, Platform, Share } from 'react-native';
+import React, { useState, useRef, useEffect } from 'react';
+import { View, ScrollView, Text, TouchableOpacity, Platform, Share, Animated } from 'react-native';
 import * as FileSystem from 'expo-file-system';
 import * as DocumentPicker from 'expo-document-picker';
 import { useStudents } from '../contexts/StudentContext';
@@ -13,18 +13,48 @@ import {
   AlertTriangle,
   Info,
   Database,
-  FolderOpen,
-  PlusCircle
+  Settings as SettingsIcon,
+  PlusCircle,
+  FileJson,
+  TrendingUp,
+  CheckCircle,
+  Sparkles
 } from 'lucide-react-native';
 import { exportStudentsToJSON, importStudentsFromJSON } from '../utils/storage';
 import { generateId, calculateAge } from '../utils/helpers';
 import { Student } from '../types/student';
 import { faker } from '@faker-js/faker';
+import { useResponsive } from '../hooks/useResponsive';
+import { shadows } from '../theme/shadows';
 
 export const SettingsScreen: React.FC = () => {
   const { students, clearAllData, refreshStudents, addStudent } = useStudents();
   const { currentSession } = useTeacher();
   const [clearModalVisible, setClearModalVisible] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const { isSmallDevice } = useResponsive();
+
+  // Animation values
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(30)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        tension: 50,
+        friction: 8,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
 
   const handleClearData = async () => {
     try {
@@ -39,6 +69,7 @@ export const SettingsScreen: React.FC = () => {
 
   const handleExportData = async () => {
     try {
+      setIsExporting(true);
       const jsonData = await exportStudentsToJSON();
 
       if (Platform.OS === 'web') {
@@ -61,11 +92,14 @@ export const SettingsScreen: React.FC = () => {
     } catch (error) {
       toast.error('Export Failed', 'Could not export student data');
       console.error(error);
+    } finally {
+      setIsExporting(false);
     }
   };
 
   const handleImportData = async () => {
     try {
+      setIsImporting(true);
       if (Platform.OS === 'web') {
         toast.info('Not Available', 'Import is available on mobile devices');
         return;
@@ -87,12 +121,14 @@ export const SettingsScreen: React.FC = () => {
     } catch (error) {
       toast.error('Import Failed', 'Failed to import data: ' + (error as Error).message);
       console.error(error);
+    } finally {
+      setIsImporting(false);
     }
   };
 
-
   const generateSampleData = async () => {
     try {
+      setIsGenerating(true);
       const sampleStudents: Student[] = [];
       for (let i = 0; i < 10; i++) {
         const birthDate = faker.date.between({ from: '2010-01-01', to: '2012-12-31' }).toISOString().split('T')[0];
@@ -137,17 +173,21 @@ export const SettingsScreen: React.FC = () => {
     } catch (error) {
       toast.error('Generation Failed', 'Could not generate sample data');
       console.error(error);
+    } finally {
+      setIsGenerating(false);
     }
   };
 
   return (
     <View className="flex-1 bg-gray-50">
-      {/* Header */}
-      <View className="bg-white px-6 py-4 flex-row items-center justify-between border-b border-gray-200">
+      {/* Enhanced Header */}
+      <View className="bg-white px-6 py-4 flex-row items-center justify-between border-b border-gray-200" style={shadows.sm}>
         <View className="flex-row items-center">
-          <FolderOpen size={28} color="#3b82f6" />
+          <View className="bg-purple-100 rounded-full p-2">
+            <SettingsIcon size={28} color="#9333ea" />
+          </View>
           <View className="ml-3">
-            <Text className="text-xl font-bold text-gray-900">Classroom Manager</Text>
+            <Text className="text-xl font-bold text-gray-900">Settings</Text>
             {currentSession && (
               <Text className="text-xs text-gray-500">
                 Class {currentSession.teacher.classStandard}{currentSession.teacher.division ? `-${currentSession.teacher.division}` : ''} • {currentSession.academicYear}
@@ -159,105 +199,225 @@ export const SettingsScreen: React.FC = () => {
       </View>
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <View className="px-6 py-6">
-          {/* Title */}
-          <Text className="text-3xl font-bold text-gray-900 mb-2">Settings</Text>
-          <Text className="text-base text-gray-500 mb-8">
-            Manage app configuration, data, and utilities.
-          </Text>
-
-          {/* Two Column Layout */}
-          <View className="flex-row mb-6">
-            {/* Left Column */}
-            <View className="flex-1 mr-6">
-              {/* App Information - Blue */}
-              <View className="bg-blue-50 p-6 rounded-2xl border border-blue-100 mb-6">
-                <View className="w-12 h-12 bg-blue-100 rounded-full items-center justify-center mb-4">
-                  <Info size={24} color="#3b82f6" />
-                </View>
-                <Text className="text-xl font-bold text-blue-900 mb-4">App Information</Text>
-                <View className="mb-3">
-                  <Text className="text-base font-semibold text-blue-900 mb-1">Version 1.2.3</Text>
-                  <Text className="text-sm text-blue-600">Current app version</Text>
-                </View>
-              </View>
-
-              {/* Data Statistics - Green */}
-              <View className="bg-green-50 p-6 rounded-2xl border border-green-100">
-                <View className="w-12 h-12 bg-green-100 rounded-full items-center justify-center mb-4">
-                  <Database size={24} color="#10b981" />
-                </View>
-                <Text className="text-xl font-bold text-green-900 mb-4">Data Statistics</Text>
-                <View>
-                  <Text className="text-3xl font-bold text-green-900 mb-1">{students.length} Students</Text>
-                  <Text className="text-sm text-green-600">Total number of students</Text>
-                </View>
+        <Animated.View
+          style={{
+            opacity: fadeAnim,
+            transform: [{ translateY: slideAnim }]
+          }}
+        >
+          <View className={isSmallDevice ? "px-4 py-6" : "px-6 py-6"}>
+            {/* Title */}
+            <View className="flex-row items-center mb-2">
+              <Text className={isSmallDevice ? "text-2xl font-bold text-gray-900" : "text-3xl font-bold text-gray-900"}>
+                App Settings
+              </Text>
+              <View className="ml-3">
+                <Sparkles size={isSmallDevice ? 20 : 24} color="#9333ea" />
               </View>
             </View>
+            <Text className={isSmallDevice ? "text-sm text-gray-500 mb-6" : "text-base text-gray-500 mb-8"}>
+              Manage your classroom data, export records, and configure app settings.
+            </Text>
 
-            {/* Right Column */}
-            <View className="flex-1">
-              {/* Data Management - Orange */}
-              <View className="bg-orange-50 p-6 rounded-2xl border border-orange-100 mb-6">
-                <View className="w-12 h-12 bg-orange-100 rounded-full items-center justify-center mb-4">
-                  <Database size={24} color="#f97316" />
-                </View>
-                <Text className="text-xl font-bold text-orange-900 mb-4">Data Management</Text>
-
-                <TouchableOpacity
-                  onPress={handleExportData}
-                  className="bg-white py-3 px-4 rounded-xl border border-orange-200 flex-row items-center mb-3"
+            {/* Responsive Layout */}
+            <View className={isSmallDevice ? "" : "flex-row"}>
+              {/* Left Column */}
+              <View className={isSmallDevice ? "mb-6" : "flex-1 mr-4"}>
+                {/* Data Statistics Card */}
+                <Animated.View
+                  className="bg-white p-6 rounded-2xl border border-gray-200 mb-4"
+                  style={[shadows.md, { transform: [{ scale: fadeAnim }] }]}
                 >
-                  <Download size={20} color="#f97316" />
-                  <Text className="ml-3 text-base font-semibold text-orange-900">Export Students Data (JSON)</Text>
-                </TouchableOpacity>
+                  <View className="flex-row items-center justify-between mb-4">
+                    <View className="flex-row items-center">
+                      <View className="w-12 h-12 bg-blue-100 rounded-full items-center justify-center">
+                        <Database size={24} color="#3b82f6" />
+                      </View>
+                      <Text className="ml-3 text-lg font-bold text-gray-900">Data Overview</Text>
+                    </View>
+                    {students.length > 0 && (
+                      <View className="bg-green-100 px-3 py-1 rounded-full">
+                        <Text className="text-xs font-semibold text-green-700">Active</Text>
+                      </View>
+                    )}
+                  </View>
 
-                <TouchableOpacity
-                  onPress={handleImportData}
-                  className="bg-white py-3 px-4 rounded-xl border border-orange-200 flex-row items-center mb-3"
-                >
-                  <Upload size={20} color="#f97316" />
-                  <Text className="ml-3 text-base font-semibold text-orange-900">Import Students Data (JSON)</Text>
-                </TouchableOpacity>
+                  <View className="bg-blue-50 p-4 rounded-xl mb-3">
+                    <View className="flex-row items-baseline">
+                      <Text className="text-4xl font-bold text-blue-600">{students.length}</Text>
+                      <Text className="ml-2 text-base text-blue-600">Students</Text>
+                    </View>
+                    <View className="flex-row items-center mt-2">
+                      <TrendingUp size={16} color="#3b82f6" />
+                      <Text className="ml-1 text-sm text-blue-600">Total enrolled</Text>
+                    </View>
+                  </View>
 
-                <TouchableOpacity
-                  onPress={generateSampleData}
-                  className="bg-white py-3 px-4 rounded-xl border border-orange-200 flex-row items-center"
+                  <View className="flex-row items-center">
+                    <View className="flex-1">
+                      <Text className="text-sm text-gray-500 mb-1">Male Students</Text>
+                      <Text className="text-2xl font-bold text-gray-900">
+                        {students.filter(s => s.gender === 'male').length}
+                      </Text>
+                    </View>
+                    <View className="w-px h-10 bg-gray-200 mx-4" />
+                    <View className="flex-1">
+                      <Text className="text-sm text-gray-500 mb-1">Female Students</Text>
+                      <Text className="text-2xl font-bold text-gray-900">
+                        {students.filter(s => s.gender === 'female').length}
+                      </Text>
+                    </View>
+                  </View>
+                </Animated.View>
+
+                {/* App Information Card */}
+                <Animated.View
+                  className="bg-purple-50 p-6 rounded-2xl border border-purple-100"
+                  style={[shadows.sm, { transform: [{ scale: fadeAnim }] }]}
                 >
-                  <PlusCircle size={20} color="#f97316" />
-                  <Text className="ml-3 text-base font-semibold text-orange-900">Generate Sample Data</Text>
-                </TouchableOpacity>
+                  <View className="flex-row items-center mb-4">
+                    <View className="w-12 h-12 bg-purple-100 rounded-full items-center justify-center">
+                      <Info size={24} color="#9333ea" />
+                    </View>
+                    <Text className="ml-3 text-lg font-bold text-purple-900">App Info</Text>
+                  </View>
+
+                  <View className="mb-3">
+                    <Text className="text-sm text-purple-600 mb-1">Version</Text>
+                    <Text className="text-xl font-bold text-purple-900">1.2.3</Text>
+                  </View>
+
+                  <View className="flex-row items-center pt-3 border-t border-purple-200">
+                    <CheckCircle size={16} color="#9333ea" />
+                    <Text className="ml-2 text-sm text-purple-600">All systems operational</Text>
+                  </View>
+                </Animated.View>
               </View>
 
-              {/* Danger Zone - Red */}
-              <View className="bg-red-50 p-6 rounded-2xl border border-red-200">
-                <View className="w-12 h-12 bg-red-100 rounded-full items-center justify-center mb-4">
-                  <AlertTriangle size={24} color="#ef4444" />
-                </View>
-                <Text className="text-xl font-bold text-red-900 mb-4">Danger Zone</Text>
-
-                <TouchableOpacity
-                  onPress={() => setClearModalVisible(true)}
-                  className="bg-red-600 py-3.5 px-4 rounded-xl flex-row items-center justify-center"
+              {/* Right Column */}
+              <View className={isSmallDevice ? "" : "flex-1"}>
+                {/* Data Management Card */}
+                <Animated.View
+                  className="bg-white p-6 rounded-2xl border border-gray-200 mb-4"
+                  style={[shadows.md, { transform: [{ scale: fadeAnim }] }]}
                 >
-                  <Trash2 size={20} color="#fff" />
-                  <Text className="ml-3 text-base font-bold text-white">Clear All Data</Text>
-                </TouchableOpacity>
+                  <View className="flex-row items-center mb-4">
+                    <View className="w-12 h-12 bg-indigo-100 rounded-full items-center justify-center">
+                      <FileJson size={24} color="#6366f1" />
+                    </View>
+                    <Text className="ml-3 text-lg font-bold text-gray-900">Data Management</Text>
+                  </View>
 
-                <Text className="text-sm text-red-600 mt-3 text-center">
-                  This action requires confirmation.
-                </Text>
+                  <Text className="text-sm text-gray-600 mb-4">
+                    Export, import, or generate sample student records
+                  </Text>
+
+                  {/* Export Button */}
+                  <TouchableOpacity
+                    onPress={handleExportData}
+                    disabled={isExporting || students.length === 0}
+                    className={`${isExporting || students.length === 0 ? 'opacity-50' : ''} bg-green-50 py-4 px-4 rounded-xl border border-green-200 flex-row items-center justify-between mb-3`}
+                    style={shadows.xs}
+                  >
+                    <View className="flex-row items-center flex-1">
+                      <Download size={20} color="#10b981" />
+                      <View className="ml-3 flex-1">
+                        <Text className="text-base font-semibold text-green-900">Export Data</Text>
+                        <Text className="text-xs text-green-600">Download as JSON file</Text>
+                      </View>
+                    </View>
+                    {students.length > 0 && (
+                      <View className="bg-green-100 px-2 py-1 rounded-full">
+                        <Text className="text-xs font-bold text-green-700">{students.length}</Text>
+                      </View>
+                    )}
+                  </TouchableOpacity>
+
+                  {/* Import Button */}
+                  <TouchableOpacity
+                    onPress={handleImportData}
+                    disabled={isImporting}
+                    className={`${isImporting ? 'opacity-50' : ''} bg-blue-50 py-4 px-4 rounded-xl border border-blue-200 flex-row items-center justify-between mb-3`}
+                    style={shadows.xs}
+                  >
+                    <View className="flex-row items-center flex-1">
+                      <Upload size={20} color="#3b82f6" />
+                      <View className="ml-3 flex-1">
+                        <Text className="text-base font-semibold text-blue-900">Import Data</Text>
+                        <Text className="text-xs text-blue-600">Load from JSON file</Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+
+                  {/* Generate Sample Data Button */}
+                  <TouchableOpacity
+                    onPress={generateSampleData}
+                    disabled={isGenerating}
+                    className={`${isGenerating ? 'opacity-50' : ''} bg-purple-50 py-4 px-4 rounded-xl border border-purple-200 flex-row items-center justify-between`}
+                    style={shadows.xs}
+                  >
+                    <View className="flex-row items-center flex-1">
+                      <PlusCircle size={20} color="#9333ea" />
+                      <View className="ml-3 flex-1">
+                        <Text className="text-base font-semibold text-purple-900">Generate Samples</Text>
+                        <Text className="text-xs text-purple-600">Add 10 demo students</Text>
+                      </View>
+                    </View>
+                    <View className="bg-purple-100 px-2 py-1 rounded-full">
+                      <Text className="text-xs font-bold text-purple-700">+10</Text>
+                    </View>
+                  </TouchableOpacity>
+                </Animated.View>
+
+                {/* Danger Zone Card */}
+                <Animated.View
+                  className="bg-red-50 p-6 rounded-2xl border-2 border-red-200"
+                  style={[shadows.lg, { transform: [{ scale: fadeAnim }] }]}
+                >
+                  <View className="flex-row items-center mb-4">
+                    <View className="w-12 h-12 bg-red-100 rounded-full items-center justify-center">
+                      <AlertTriangle size={24} color="#ef4444" />
+                    </View>
+                    <Text className="ml-3 text-lg font-bold text-red-900">Danger Zone</Text>
+                  </View>
+
+                  <Text className="text-sm text-red-700 mb-4">
+                    Permanent actions that cannot be undone
+                  </Text>
+
+                  <TouchableOpacity
+                    onPress={() => setClearModalVisible(true)}
+                    disabled={students.length === 0}
+                    className={`${students.length === 0 ? 'opacity-50' : ''} bg-red-600 py-4 px-4 rounded-xl flex-row items-center justify-center`}
+                    style={shadows.md}
+                  >
+                    <Trash2 size={20} color="#fff" />
+                    <Text className="ml-3 text-base font-bold text-white">Clear All Data</Text>
+                  </TouchableOpacity>
+
+                  {students.length > 0 ? (
+                    <View className="bg-red-100 p-3 rounded-lg mt-3">
+                      <Text className="text-sm text-red-900 text-center font-semibold">
+                        ⚠️ This will delete {students.length} student{students.length !== 1 ? 's' : ''}
+                      </Text>
+                    </View>
+                  ) : (
+                    <Text className="text-sm text-red-600 mt-3 text-center">
+                      No data to clear
+                    </Text>
+                  )}
+                </Animated.View>
               </View>
             </View>
           </View>
-        </View>
+        </Animated.View>
       </ScrollView>
 
-      {/* Clear Data Confirmation Modal */}
+      {/* Enhanced Clear Data Confirmation Modal */}
       <Modal
         visible={clearModalVisible}
         onClose={() => setClearModalVisible(false)}
-        title="Clear All Data"
+        title="⚠️ Confirm Data Deletion"
         size="sm"
         footer={
           <View className="flex-row space-x-3">
@@ -272,28 +432,39 @@ export const SettingsScreen: React.FC = () => {
             </View>
             <View className="flex-1">
               <Button variant="danger" fullWidth onPress={handleClearData}>
-                Clear All
+                Delete All
               </Button>
             </View>
           </View>
         }
       >
-        <View className="items-center py-4">
-          <View className="bg-red-100 rounded-full p-4 mb-4">
-            <AlertTriangle size={32} color="#ef4444" />
+        <View className="items-center py-6">
+          <View className="bg-red-100 rounded-full p-6 mb-4">
+            <AlertTriangle size={48} color="#ef4444" />
           </View>
-          <Text className="text-gray-900 text-base mb-2 text-center font-bold">
-            Are you sure?
+          <Text className="text-gray-900 text-xl mb-3 text-center font-bold">
+            Delete All Student Data?
           </Text>
-          <Text className="text-gray-600 text-sm text-center mb-2">
-            This will permanently delete all {students.length} student(s) from the database.
-          </Text>
-          <Text className="text-red-600 text-sm text-center font-semibold">
-            This action cannot be undone!
+          <View className="bg-red-50 p-4 rounded-xl mb-4 w-full">
+            <Text className="text-gray-700 text-base text-center mb-2">
+              You are about to permanently delete:
+            </Text>
+            <View className="bg-white p-3 rounded-lg">
+              <Text className="text-red-600 text-2xl text-center font-bold">
+                {students.length} Student{students.length !== 1 ? 's' : ''}
+              </Text>
+            </View>
+          </View>
+          <View className="bg-yellow-50 p-3 rounded-lg border border-yellow-200 mb-2">
+            <Text className="text-yellow-900 text-sm text-center font-semibold">
+              ⚠️ This action cannot be undone
+            </Text>
+          </View>
+          <Text className="text-gray-500 text-sm text-center">
+            Consider exporting your data before proceeding
           </Text>
         </View>
       </Modal>
-
     </View>
   );
 };
