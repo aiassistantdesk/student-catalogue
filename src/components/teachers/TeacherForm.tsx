@@ -40,7 +40,7 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
   });
 
   return (
-    <View className="p-6 bg-gray-800 rounded-2xl">
+    <View className="p-6 bg-white rounded-2xl border border-gray-200">
       <Controller
         control={control}
         name="name"
@@ -157,7 +157,7 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
       <TouchableOpacity
         onPress={handleSubmit(onSubmit)}
         disabled={isSubmitting}
-        className={`mt-6 py-4 rounded-xl ${isSubmitting ? 'bg-gray-600' : 'bg-blue-600'}`}
+        className={`mt-6 py-4 rounded-xl ${isSubmitting ? 'bg-gray-400' : 'bg-blue-600'}`}
       >
         <Text className="text-white text-center font-bold text-lg">
           {isSubmitting ? 'Saving...' : 'Save and Continue'}
