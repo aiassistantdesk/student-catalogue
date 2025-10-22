@@ -82,13 +82,13 @@ export const Button: React.FC<ButtonProps> = ({
   const getSizeClasses = () => {
     switch (size) {
       case 'sm':
-        return 'px-3 py-2 rounded-lg';
+        return 'px-4 py-2.5 rounded-lg min-h-touch'; // Increased padding for better touch
       case 'md':
-        return 'px-5 py-3 rounded-xl';
+        return 'px-5 py-3.5 rounded-xl min-h-touch'; // Increased vertical padding
       case 'lg':
-        return 'px-6 py-4 rounded-2xl';
+        return 'px-6 py-4 rounded-2xl min-h-touch';
       default:
-        return 'px-5 py-3 rounded-xl';
+        return 'px-5 py-3.5 rounded-xl min-h-touch';
     }
   };
 

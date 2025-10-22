@@ -10,3 +10,326 @@
 2025-10-22T13:01:16: Your project may not work correctly until you install the expected versions of the packages.
 2025-10-22T13:01:16: Waiting on http://localhost:8081
 2025-10-22T13:01:16: Logs for your project will appear below.
+2025-10-22T13:04:33: Web ./index.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+2025-10-22T13:04:34: | 
+2025-10-22T13:04:34: | 
+2025-10-22T13:04:34: | Source path: global.css
+2025-10-22T13:04:34: | Setting up new context...
+2025-10-22T13:04:34: | Finding changed files: 3.619ms
+2025-10-22T13:04:34: | Reading changed files: 27.11ms
+2025-10-22T13:04:34: | Sorting candidates: 1.143ms
+2025-10-22T13:04:34: | Generate rules: 17.82ms
+2025-10-22T13:04:34: | Build stylesheet: 0.57ms
+2025-10-22T13:04:34: | Potential classes:  [33m2752[39m
+2025-10-22T13:04:34: | Active contexts:  [33m1[39m
+2025-10-22T13:04:34: | JIT TOTAL: 100.862ms
+2025-10-22T13:04:34: | 
+2025-10-22T13:04:34: | 
+2025-10-22T13:04:34: Web Bundled 882ms index.ts (2496 modules)
+2025-10-22T13:04:34:  LOG  [web] Logs will appear in the browser console
+2025-10-22T13:11:49: | 
+2025-10-22T13:11:49: | 
+2025-10-22T13:11:49: | Source path: global.css
+2025-10-22T13:11:49: | Setting up new context...
+2025-10-22T13:11:49: | Finding changed files: 5.287ms
+2025-10-22T13:11:49: | Reading changed files: 30.207ms
+2025-10-22T13:11:49: | Sorting candidates: 1.145ms
+2025-10-22T13:11:49: | Generate rules: 24.498ms
+2025-10-22T13:11:49: | Build stylesheet: 1.008ms
+2025-10-22T13:11:49: | Potential classes:  [33m2805[39m
+2025-10-22T13:11:49: | Active contexts:  [33m1[39m
+2025-10-22T13:11:49: | JIT TOTAL: 131.276ms
+2025-10-22T13:11:49: | 
+2025-10-22T13:11:49: | 
+2025-10-22T13:11:49: | 
+2025-10-22T13:11:49: | 
+2025-10-22T13:11:49: | Source path: [90mundefined[39m
+2025-10-22T13:11:49: | Setting up new context...
+2025-10-22T13:11:49: | Finding changed files: 0.756ms
+2025-10-22T13:11:49: | Reading changed files: 1.98ms
+2025-10-22T13:11:49: | Sorting candidates: 0.157ms
+2025-10-22T13:11:49: | Generate rules: 4.585ms
+2025-10-22T13:11:49: | Build stylesheet: 0.343ms
+2025-10-22T13:11:49: | Potential classes:  [33m467[39m
+2025-10-22T13:11:49: | Active contexts:  [33m1[39m
+2025-10-22T13:11:49: | JIT TOTAL: 47.294ms
+2025-10-22T13:11:49: | 
+2025-10-22T13:11:49: | 
+2025-10-22T13:11:58: | 
+2025-10-22T13:11:58: | 
+2025-10-22T13:11:58: | Source path: global.css
+2025-10-22T13:11:58: | Finding changed files: 2.492ms
+2025-10-22T13:11:58: | Reading changed files: 1.951ms
+2025-10-22T13:11:58: | Sorting candidates: 0.281ms
+2025-10-22T13:11:58: | Generate rules: 0.701ms
+2025-10-22T13:11:58: | Build stylesheet: 0.004ms
+2025-10-22T13:11:58: | Potential classes:  [33m472[39m
+2025-10-22T13:11:58: | Active contexts:  [33m1[39m
+2025-10-22T13:11:58: | JIT TOTAL: 29.672ms
+2025-10-22T13:11:58: | 
+2025-10-22T13:11:58: | 
+2025-10-22T13:11:58: | 
+2025-10-22T13:11:58: | 
+2025-10-22T13:11:58: | Source path: [90mundefined[39m
+2025-10-22T13:11:58: | Finding changed files: 0.25ms
+2025-10-22T13:11:58: | Reading changed files: 1.651ms
+2025-10-22T13:11:58: | Sorting candidates: 0.141ms
+2025-10-22T13:11:58: | Generate rules: 0.292ms
+2025-10-22T13:11:58: | Build stylesheet: 0.002ms
+2025-10-22T13:11:58: | Potential classes:  [33m472[39m
+2025-10-22T13:11:58: | Active contexts:  [33m1[39m
+2025-10-22T13:11:58: | JIT TOTAL: 10.461ms
+2025-10-22T13:11:58: | 
+2025-10-22T13:11:58: | 
+2025-10-22T13:12:15: | 
+2025-10-22T13:12:15: | 
+2025-10-22T13:12:15: | Source path: global.css
+2025-10-22T13:12:15: | Finding changed files: 2.862ms
+2025-10-22T13:12:15: | Reading changed files: 2.338ms
+2025-10-22T13:12:15: | Sorting candidates: 1.524ms
+2025-10-22T13:12:15: | Generate rules: 3.671ms
+2025-10-22T13:12:15: | Build stylesheet: 1.488ms
+2025-10-22T13:12:15: | Potential classes:  [33m482[39m
+2025-10-22T13:12:15: | Active contexts:  [33m1[39m
+2025-10-22T13:12:15: | JIT TOTAL: 21.296ms
+2025-10-22T13:12:15: | 
+2025-10-22T13:12:15: | 
+2025-10-22T13:12:15: | 
+2025-10-22T13:12:15: | 
+2025-10-22T13:12:15: | Source path: [90mundefined[39m
+2025-10-22T13:12:15: | Finding changed files: 0.303ms
+2025-10-22T13:12:15: | Reading changed files: 2.09ms
+2025-10-22T13:12:15: | Sorting candidates: 0.139ms
+2025-10-22T13:12:15: | Generate rules: 0.274ms
+2025-10-22T13:12:15: | Build stylesheet: 0.18ms
+2025-10-22T13:12:15: | Potential classes:  [33m482[39m
+2025-10-22T13:12:15: | Active contexts:  [33m1[39m
+2025-10-22T13:12:15: | JIT TOTAL: 11.596ms
+2025-10-22T13:12:15: | 
+2025-10-22T13:12:15: | 
+2025-10-22T13:12:15: | 
+2025-10-22T13:12:15: | 
+2025-10-22T13:12:15: | Source path: [90mundefined[39m
+2025-10-22T13:12:15: | Setting up new context...
+2025-10-22T13:12:15: | Finding changed files: 0.22ms
+2025-10-22T13:12:15: | Reading changed files: 0.203ms
+2025-10-22T13:12:15: | Sorting candidates: 0.022ms
+2025-10-22T13:12:15: | Generate rules: 0.56ms
+2025-10-22T13:12:15: | Build stylesheet: 0.035ms
+2025-10-22T13:12:15: | Potential classes:  [33m94[39m
+2025-10-22T13:12:15: | Active contexts:  [33m2[39m
+2025-10-22T13:12:15: | JIT TOTAL: 28.555ms
+2025-10-22T13:12:15: | 
+2025-10-22T13:12:15: | 
+2025-10-22T13:12:29: | 
+2025-10-22T13:12:29: | 
+2025-10-22T13:12:29: | Source path: global.css
+2025-10-22T13:12:29: | Finding changed files: 4.164ms
+2025-10-22T13:12:29: | Reading changed files: 5.325ms
+2025-10-22T13:12:29: | Sorting candidates: 0.341ms
+2025-10-22T13:12:29: | Generate rules: 0.624ms
+2025-10-22T13:12:29: | Build stylesheet: 0.002ms
+2025-10-22T13:12:29: | Potential classes:  [33m482[39m
+2025-10-22T13:12:29: | Active contexts:  [33m2[39m
+2025-10-22T13:12:29: | JIT TOTAL: 28.026ms
+2025-10-22T13:12:29: | 
+2025-10-22T13:12:29: | 
+2025-10-22T13:12:29: | 
+2025-10-22T13:12:29: | 
+2025-10-22T13:12:29: | Source path: [90mundefined[39m
+2025-10-22T13:12:29: | Finding changed files: 0.394ms
+2025-10-22T13:12:29: | Reading changed files: 2.334ms
+2025-10-22T13:12:29: | Sorting candidates: 0.144ms
+2025-10-22T13:12:29: | Generate rules: 0.25ms
+2025-10-22T13:12:29: | Build stylesheet: 0.001ms
+2025-10-22T13:12:29: | Potential classes:  [33m482[39m
+2025-10-22T13:12:29: | Active contexts:  [33m1[39m
+2025-10-22T13:12:29: | JIT TOTAL: 16.621ms
+2025-10-22T13:12:29: | 
+2025-10-22T13:12:29: | 
+2025-10-22T13:13:04: | 
+2025-10-22T13:13:04: | 
+2025-10-22T13:13:04: | Source path: global.css
+2025-10-22T13:13:04: | Finding changed files: 4.113ms
+2025-10-22T13:13:04: | Reading changed files: 3.008ms
+2025-10-22T13:13:04: | Sorting candidates: 0.295ms
+2025-10-22T13:13:04: | Generate rules: 0.952ms
+2025-10-22T13:13:04: | Build stylesheet: 0.017ms
+2025-10-22T13:13:04: | Potential classes:  [33m383[39m
+2025-10-22T13:13:04: | Active contexts:  [33m2[39m
+2025-10-22T13:13:04: | JIT TOTAL: 26.082ms
+2025-10-22T13:13:04: | 
+2025-10-22T13:13:04: | 
+2025-10-22T13:13:04: | 
+2025-10-22T13:13:04: | 
+2025-10-22T13:13:04: | Source path: [90mundefined[39m
+2025-10-22T13:13:04: | Setting up new context...
+2025-10-22T13:13:04: | Finding changed files: 0.214ms
+2025-10-22T13:13:04: | Reading changed files: 1.222ms
+2025-10-22T13:13:04: | Sorting candidates: 0.11ms
+2025-10-22T13:13:04: | Generate rules: 3.528ms
+2025-10-22T13:13:04: | Build stylesheet: 0.139ms
+2025-10-22T13:13:04: | Potential classes:  [33m384[39m
+2025-10-22T13:13:04: | Active contexts:  [33m1[39m
+2025-10-22T13:13:04: | JIT TOTAL: 46.102ms
+2025-10-22T13:13:04: | 
+2025-10-22T13:13:04: | 
+2025-10-22T13:13:29: | 
+2025-10-22T13:13:29: | 
+2025-10-22T13:13:29: | Source path: global.css
+2025-10-22T13:13:29: | Finding changed files: 2.421ms
+2025-10-22T13:13:29: | Reading changed files: 4.196ms
+2025-10-22T13:13:29: | Sorting candidates: 0.785ms
+2025-10-22T13:13:29: | Generate rules: 2.878ms
+2025-10-22T13:13:29: | Build stylesheet: 0.668ms
+2025-10-22T13:13:29: | Potential classes:  [33m385[39m
+2025-10-22T13:13:29: | Active contexts:  [33m2[39m
+2025-10-22T13:13:29: | 
+2025-10-22T13:13:29: | 
+2025-10-22T13:13:29: | JIT TOTAL: 28.815ms
+2025-10-22T13:13:29: | 
+2025-10-22T13:13:29: | 
+2025-10-22T13:13:29: | Source path: [90mundefined[39m
+2025-10-22T13:13:29: | Finding changed files: 0.856ms
+2025-10-22T13:13:29: | Reading changed files: 3.175ms
+2025-10-22T13:13:29: | Sorting candidates: 0.121ms
+2025-10-22T13:13:29: | Generate rules: 0.832ms
+2025-10-22T13:13:29: | Build stylesheet: 0.338ms
+2025-10-22T13:13:29: | Potential classes:  [33m385[39m
+2025-10-22T13:13:29: | Active contexts:  [33m1[39m
+2025-10-22T13:13:29: | JIT TOTAL: 26.972ms
+2025-10-22T13:13:29: | 
+2025-10-22T13:13:29: | 
+2025-10-22T13:14:04: | 
+2025-10-22T13:14:04: | 
+2025-10-22T13:14:04: | Source path: global.css
+2025-10-22T13:14:04: | Finding changed files: 3.287ms
+2025-10-22T13:14:04: | Reading changed files: 0.756ms
+2025-10-22T13:14:04: | Sorting candidates: 0.08ms
+2025-10-22T13:14:04: | Generate rules: 4.457ms
+2025-10-22T13:14:04: | Build stylesheet: 0.583ms
+2025-10-22T13:14:04: | 
+2025-10-22T13:14:04: | 
+2025-10-22T13:14:04: | Potential classes:  [33m184[39m
+2025-10-22T13:14:04: | Active contexts:  [33m2[39m
+2025-10-22T13:14:04: | JIT TOTAL: 25.261ms
+2025-10-22T13:14:04: | 
+2025-10-22T13:14:04: | 
+2025-10-22T13:14:04: | Source path: [90mundefined[39m
+2025-10-22T13:14:04: | Setting up new context...
+2025-10-22T13:14:04: | Finding changed files: 0.26ms
+2025-10-22T13:14:04: | Reading changed files: 0.517ms
+2025-10-22T13:14:04: | Sorting candidates: 0.051ms
+2025-10-22T13:14:04: | Generate rules: 1.76ms
+2025-10-22T13:14:04: | Build stylesheet: 0.173ms
+2025-10-22T13:14:04: | Potential classes:  [33m185[39m
+2025-10-22T13:14:04: | Active contexts:  [33m1[39m
+2025-10-22T13:14:04: | JIT TOTAL: 51.106ms
+2025-10-22T13:14:04: | 
+2025-10-22T13:14:04: | 
+2025-10-22T13:14:24: | 
+2025-10-22T13:14:24: | 
+2025-10-22T13:14:24: | Source path: global.css
+2025-10-22T13:14:24: | Finding changed files: 4.204ms
+2025-10-22T13:14:24: | Reading changed files: 0.859ms
+2025-10-22T13:14:24: | Sorting candidates: 0.107ms
+2025-10-22T13:14:24: | Generate rules: 0.601ms
+2025-10-22T13:14:24: | Build stylesheet: 0.004ms
+2025-10-22T13:14:24: | 
+2025-10-22T13:14:24: | 
+2025-10-22T13:14:24: | Potential classes:  [33m99[39m
+2025-10-22T13:14:24: | Active contexts:  [33m2[39m
+2025-10-22T13:14:24: | JIT TOTAL: 24.295ms
+2025-10-22T13:14:24: | 
+2025-10-22T13:14:24: | 
+2025-10-22T13:14:24: | Source path: [90mundefined[39m
+2025-10-22T13:14:24: | Setting up new context...
+2025-10-22T13:14:24: | Finding changed files: 0.183ms
+2025-10-22T13:14:24: | Reading changed files: 0.322ms
+2025-10-22T13:14:24: | Sorting candidates: 0.035ms
+2025-10-22T13:14:24: | Generate rules: 0.581ms
+2025-10-22T13:14:24: | Build stylesheet: 0.054ms
+2025-10-22T13:14:24: | Potential classes:  [33m100[39m
+2025-10-22T13:14:24: | Active contexts:  [33m1[39m
+2025-10-22T13:14:24: | JIT TOTAL: 40.297ms
+2025-10-22T13:14:24: | 
+2025-10-22T13:14:24: | 
+2025-10-22T13:14:34: | 
+2025-10-22T13:14:34: | 
+2025-10-22T13:14:34: | Source path: global.css
+2025-10-22T13:14:34: | Finding changed files: 1.138ms
+2025-10-22T13:14:34: | Reading changed files: 0.209ms
+2025-10-22T13:14:34: | Sorting candidates: 0.025ms
+2025-10-22T13:14:34: | Generate rules: 0.094ms
+2025-10-22T13:14:34: | Build stylesheet: 0.002ms
+2025-10-22T13:14:34: | 
+2025-10-22T13:14:34: | 
+2025-10-22T13:14:34: | Potential classes:  [33m100[39m
+2025-10-22T13:14:34: | Active contexts:  [33m2[39m
+2025-10-22T13:14:34: | JIT TOTAL: 10.343ms
+2025-10-22T13:14:34: | 
+2025-10-22T13:14:34: | 
+2025-10-22T13:14:34: | Source path: [90mundefined[39m
+2025-10-22T13:14:34: | Finding changed files: 0.501ms
+2025-10-22T13:14:34: | Reading changed files: 0.262ms
+2025-10-22T13:14:34: | Sorting candidates: 0.024ms
+2025-10-22T13:14:34: | Generate rules: 0.061ms
+2025-10-22T13:14:34: | Build stylesheet: 0.001ms
+2025-10-22T13:14:34: | Potential classes:  [33m100[39m
+2025-10-22T13:14:34: | Active contexts:  [33m1[39m
+2025-10-22T13:14:34: | JIT TOTAL: 10.188ms
+2025-10-22T13:14:34: | 
+2025-10-22T13:14:34: | 
+2025-10-22T13:15:20: | 
+2025-10-22T13:15:20: | 
+2025-10-22T13:15:20: | Source path: global.css
+2025-10-22T13:15:20: | Finding changed files: 3.426ms
+2025-10-22T13:15:20: | Reading changed files: 1.934ms
+2025-10-22T13:15:20: | Sorting candidates: 0.546ms
+2025-10-22T13:15:20: | Generate rules: 2.174ms
+2025-10-22T13:15:20: | Build stylesheet: 0.006ms
+2025-10-22T13:15:20: | Potential classes:  [33m293[39m
+2025-10-22T13:15:20: | Active contexts:  [33m2[39m
+2025-10-22T13:15:20: | JIT TOTAL: 25.603ms
+2025-10-22T13:15:20: | 
+2025-10-22T13:15:20: | 
+2025-10-22T13:15:20: | 
+2025-10-22T13:15:20: | 
+2025-10-22T13:15:20: | Source path: [90mundefined[39m
+2025-10-22T13:15:20: | Setting up new context...
+2025-10-22T13:15:20: | Finding changed files: 0.274ms
+2025-10-22T13:15:20: | Reading changed files: 0.842ms
+2025-10-22T13:15:20: | Sorting candidates: 0.098ms
+2025-10-22T13:15:20: | Generate rules: 6.095ms
+2025-10-22T13:15:20: | Build stylesheet: 0.134ms
+2025-10-22T13:15:20: | Potential classes:  [33m294[39m
+2025-10-22T13:15:20: | Active contexts:  [33m1[39m
+2025-10-22T13:15:20: | JIT TOTAL: 40.848ms
+2025-10-22T13:15:20: | 
+2025-10-22T13:15:20: | 
+2025-10-22T13:16:02: | 
+2025-10-22T13:16:02: | 
+2025-10-22T13:16:02: | Source path: global.css
+2025-10-22T13:16:02: | Finding changed files: 5.069ms
+2025-10-22T13:16:02: | Reading changed files: 4.224ms
+2025-10-22T13:16:02: | Sorting candidates: 0.156ms
+2025-10-22T13:16:02: | Generate rules: 0.515ms
+2025-10-22T13:16:02: | Build stylesheet: 0.005ms
+2025-10-22T13:16:02: | Potential classes:  [33m294[39m
+2025-10-22T13:16:02: | Active contexts:  [33m2[39m
+2025-10-22T13:16:02: | JIT TOTAL: 21.743ms
+2025-10-22T13:16:02: | 
+2025-10-22T13:16:02: | 
+2025-10-22T13:16:02: | 
+2025-10-22T13:16:02: | 
+2025-10-22T13:16:02: | Source path: [90mundefined[39m
+2025-10-22T13:16:02: | Finding changed files: 0.397ms
+2025-10-22T13:16:02: | Reading changed files: 1.064ms
+2025-10-22T13:16:02: | Sorting candidates: 0.076ms
+2025-10-22T13:16:02: | Generate rules: 0.558ms
+2025-10-22T13:16:02: | Build stylesheet: 0.376ms
+2025-10-22T13:16:02: | Potential classes:  [33m294[39m
+2025-10-22T13:16:02: | Active contexts:  [33m1[39m
+2025-10-22T13:16:02: | JIT TOTAL: 15.282ms
+2025-10-22T13:16:02: | 
+2025-10-22T13:16:02: | 

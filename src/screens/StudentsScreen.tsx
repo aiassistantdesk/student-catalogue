@@ -11,6 +11,7 @@ import { useTeacher } from '../contexts/TeacherContext';
 import { Student, StudentSortField, SortOrder } from '../types/student';
 import { toast } from '../components/ui/Toast';
 import { shadows } from '../theme/shadows';
+import { useGridColumns } from '../hooks/useResponsive';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -18,10 +19,11 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 const StudentCard: React.FC<{
   student: Student;
   index: number;
+  columns: number;
   onEdit: () => void;
   onDelete: () => void;
   onView: () => void;
-}> = ({ student, index, onEdit, onDelete, onView }) => {
+}> = ({ student, index, columns, onEdit, onDelete, onView }) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(20)).current;
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -66,13 +68,17 @@ const StudentCard: React.FC<{
     return colors[index % colors.length];
   };
 
+  // Calculate responsive width and margin
+  const cardWidth = `${(100 - (columns - 1) * 1.33) / columns}%`;
+  const marginRight = (index + 1) % columns === 0 ? 0 : '1.33%';
+
   return (
     <Animated.View
       style={{
         opacity: fadeAnim,
         transform: [{ translateY: slideAnim }, { scale: scaleAnim }],
-        width: '24%',
-        marginRight: index % 4 === 3 ? 0 : '1.33%',
+        width: cardWidth,
+        marginRight,
         marginBottom: 16,
       }}
     >
@@ -173,6 +179,9 @@ export const StudentsScreen: React.FC = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
+
+  // Responsive grid columns: 1 column on mobile, 2 on tablet, 4 on desktop
+  const columns = useGridColumns(1, 2, 4);
 
   // Animation values
   const headerFadeAnim = useRef(new Animated.Value(0)).current;
@@ -322,6 +331,7 @@ export const StudentsScreen: React.FC = () => {
                   key={student.id}
                   student={student}
                   index={idx}
+                  columns={columns}
                   onEdit={() => navigation.navigate('EditStudent', { studentId: student.id })}
                   onDelete={() => handleDeleteRequest(student)}
                   onView={() => navigation.navigate('StudentDetail', { studentId: student.id })}

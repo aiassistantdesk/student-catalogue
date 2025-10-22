@@ -8,6 +8,7 @@ import { RootStackParamList } from '../../navigation/types';
 import { User, LogOut, Calendar, BookOpen, School, Mail, Phone, ChevronDown, AlertTriangle, Edit } from 'lucide-react-native';
 import { Select, SelectOption } from './Select';
 import { toast } from './Toast';
+import { useResponsive } from '../../hooks/useResponsive';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -18,6 +19,7 @@ export const ProfileMenu: React.FC = () => {
   const [menuVisible, setMenuVisible] = useState(false);
   const [yearModalVisible, setYearModalVisible] = useState(false);
   const [logoutConfirmVisible, setLogoutConfirmVisible] = useState(false);
+  const { isSmallDevice } = useResponsive();
   const [selectedYear, setSelectedYear] = useState(currentSession?.academicYear || '2024-2025');
 
   const teacher = currentSession?.teacher;
@@ -98,10 +100,10 @@ export const ProfileMenu: React.FC = () => {
         <TouchableOpacity
           activeOpacity={1}
           onPress={() => setMenuVisible(false)}
-          className="flex-1 bg-black/50 justify-start items-end pt-20 pr-6"
+          className={isSmallDevice ? "flex-1 bg-black/50 justify-start items-center px-4 pt-20" : "flex-1 bg-black/50 justify-start items-end pt-20 pr-6"}
         >
           <TouchableOpacity activeOpacity={1} onPress={(e) => e.stopPropagation()}>
-            <View className="bg-white rounded-2xl shadow-2xl w-80">
+            <View className={isSmallDevice ? "bg-white rounded-2xl shadow-2xl w-full" : "bg-white rounded-2xl shadow-2xl w-80"}>
               {/* Profile Header */}
               <View className="bg-blue-600 p-6 rounded-t-2xl">
                 <View className="flex-row items-center mb-4">

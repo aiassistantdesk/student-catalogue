@@ -6,12 +6,14 @@ import { useTeacher } from '../contexts/TeacherContext';
 import { ProfileMenu, SkeletonCard, Button } from '../components/ui';
 import { Users, UserPlus, GraduationCap, TrendingUp, Sparkles } from 'lucide-react-native';
 import { shadows } from '../theme/shadows';
+import { useResponsive } from '../hooks/useResponsive';
 
 export const DashboardScreen: React.FC = () => {
   const { students, loading: studentsLoading, refreshStudents } = useStudents();
   const { currentSession, loading: teacherLoading } = useTeacher();
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = useState(false);
+  const { isSmallDevice } = useResponsive();
 
   // Animation values
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -209,34 +211,34 @@ export const DashboardScreen: React.FC = () => {
 
           {/* Animated Statistics Cards */}
           <View className="px-6">
-            <View className="flex-row mb-6">
+            <View className={isSmallDevice ? "" : "flex-row mb-6"}>
               {/* Total Students Card */}
               <Animated.View
-                className="flex-1 bg-blue-600 p-6 rounded-2xl mr-3"
+                className={isSmallDevice ? "bg-blue-600 p-6 rounded-2xl mb-4" : "flex-1 bg-blue-600 p-6 rounded-2xl mr-3"}
                 style={[shadows.md, { transform: [{ scale: fadeAnim }] }]}
               >
                 <View className="flex-row items-center mb-2">
-                  <Users size={20} color="rgba(255,255,255,0.8)" />
-                  <Text className="text-sm text-blue-100 ml-2">Total Students</Text>
+                  <Users size={isSmallDevice ? 24 : 20} color="rgba(255,255,255,0.8)" />
+                  <Text className={isSmallDevice ? "text-base text-blue-100 ml-2" : "text-sm text-blue-100 ml-2"}>Total Students</Text>
                 </View>
-                <Text className="text-4xl font-bold text-white mb-1">{countUpValues.total}</Text>
+                <Text className={isSmallDevice ? "text-5xl font-bold text-white mb-1" : "text-4xl font-bold text-white mb-1"}>{countUpValues.total}</Text>
                 {totalStudents > 0 && (
                   <View className="flex-row items-center">
-                    <TrendingUp size={14} color="#86efac" />
-                    <Text className="text-xs text-blue-100 ml-1">Active</Text>
+                    <TrendingUp size={16} color="#86efac" />
+                    <Text className="text-sm text-blue-100 ml-1">Active</Text>
                   </View>
                 )}
               </Animated.View>
 
               {/* Male Students Card */}
               <Animated.View
-                className="flex-1 bg-white p-6 rounded-2xl border border-gray-200 mr-3"
+                className={isSmallDevice ? "bg-white p-6 rounded-2xl border border-gray-200 mb-4" : "flex-1 bg-white p-6 rounded-2xl border border-gray-200 mr-3"}
                 style={[shadows.sm, { transform: [{ scale: fadeAnim }] }]}
               >
-                <Text className="text-sm text-gray-500 mb-2">Male Students</Text>
-                <Text className="text-4xl font-bold text-gray-900 mb-1">{countUpValues.male}</Text>
+                <Text className={isSmallDevice ? "text-base text-gray-500 mb-2" : "text-sm text-gray-500 mb-2"}>Male Students</Text>
+                <Text className={isSmallDevice ? "text-5xl font-bold text-gray-900 mb-1" : "text-4xl font-bold text-gray-900 mb-1"}>{countUpValues.male}</Text>
                 {totalStudents > 0 && (
-                  <Text className="text-xs text-gray-400">
+                  <Text className="text-sm text-gray-400">
                     {Math.round((maleStudents / totalStudents) * 100)}%
                   </Text>
                 )}
@@ -244,13 +246,13 @@ export const DashboardScreen: React.FC = () => {
 
               {/* Female Students Card */}
               <Animated.View
-                className="flex-1 bg-white p-6 rounded-2xl border border-gray-200"
+                className={isSmallDevice ? "bg-white p-6 rounded-2xl border border-gray-200 mb-6" : "flex-1 bg-white p-6 rounded-2xl border border-gray-200"}
                 style={[shadows.sm, { transform: [{ scale: fadeAnim }] }]}
               >
-                <Text className="text-sm text-gray-500 mb-2">Female Students</Text>
-                <Text className="text-4xl font-bold text-gray-900 mb-1">{countUpValues.female}</Text>
+                <Text className={isSmallDevice ? "text-base text-gray-500 mb-2" : "text-sm text-gray-500 mb-2"}>Female Students</Text>
+                <Text className={isSmallDevice ? "text-5xl font-bold text-gray-900 mb-1" : "text-4xl font-bold text-gray-900 mb-1"}>{countUpValues.female}</Text>
                 {totalStudents > 0 && (
-                  <Text className="text-xs text-gray-400">
+                  <Text className="text-sm text-gray-400">
                     {Math.round((femaleStudents / totalStudents) * 100)}%
                   </Text>
                 )}

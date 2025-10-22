@@ -19,14 +19,18 @@ export const TabNavigator: React.FC = () => {
         tabBarStyle: {
           borderTopWidth: 1,
           borderTopColor: '#e5e7eb',
-          paddingBottom: 8,
-          paddingTop: 8,
-          height: 60,
+          paddingBottom: 12,  // Increased from 8 for better touch
+          paddingTop: 12,     // Increased from 8 for better touch
+          height: 68,         // Increased from 60 for larger touch targets
           pointerEvents: 'auto',
         },
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 13,       // Increased from 12 for better readability
           fontWeight: '600',
+          marginTop: 4,       // Added spacing between icon and label
+        },
+        tabBarIconStyle: {
+          marginTop: 4,       // Added top margin for better spacing
         },
       }}
     >
@@ -34,21 +38,21 @@ export const TabNavigator: React.FC = () => {
         name="Dashboard"
         component={DashboardScreen}
         options={{
-          tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Home size={26} color={color} />,
         }}
       />
       <Tab.Screen
         name="Students"
         component={StudentsScreen}
         options={{
-          tabBarIcon: ({ color, size }) => <Users size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Users size={26} color={color} />,
         }}
       />
       <Tab.Screen
         name="Settings"
         component={SettingsScreen}
         options={{
-          tabBarIcon: ({ color, size }) => <Settings size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Settings size={26} color={color} />,
         }}
       />
     </Tab.Navigator>
