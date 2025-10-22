@@ -92,7 +92,7 @@ export const CreateTeacherScreen: React.FC = () => {
   };
 
   return (
-    <ScrollView className="flex-1 bg-gray-900">
+    <ScrollView className="flex-1 bg-gray-50">
       <Animated.View
         className="p-6"
         style={{
@@ -110,10 +110,10 @@ export const CreateTeacherScreen: React.FC = () => {
           <View className="bg-blue-600 rounded-full p-6 mb-4">
             <GraduationCap size={56} color="#fff" />
           </View>
-          <Text className="text-4xl font-bold text-white mb-2 text-center">
+          <Text className="text-4xl font-bold text-gray-900 mb-2 text-center">
             Welcome!
           </Text>
-          <Text className="text-lg text-gray-400 mb-2 text-center">
+          <Text className="text-lg text-gray-600 mb-2 text-center">
             Let's set up your teacher profile
           </Text>
           <Text className="text-sm text-gray-500 text-center max-w-md">
@@ -127,17 +127,17 @@ export const CreateTeacherScreen: React.FC = () => {
             <View className="w-8 h-8 rounded-full bg-blue-600 items-center justify-center">
               <Text className="text-white font-bold text-sm">1</Text>
             </View>
-            <View className="w-16 h-0.5 bg-gray-700" />
-            <View className="w-8 h-8 rounded-full bg-gray-700 items-center justify-center">
-              <Text className="text-gray-400 font-bold text-sm">2</Text>
+            <View className="w-16 h-0.5 bg-gray-300" />
+            <View className="w-8 h-8 rounded-full bg-gray-300 items-center justify-center">
+              <Text className="text-gray-600 font-bold text-sm">2</Text>
             </View>
-            <View className="w-16 h-0.5 bg-gray-700" />
-            <View className="w-8 h-8 rounded-full bg-gray-700 items-center justify-center">
-              <Text className="text-gray-400 font-bold text-sm">3</Text>
+            <View className="w-16 h-0.5 bg-gray-300" />
+            <View className="w-8 h-8 rounded-full bg-gray-300 items-center justify-center">
+              <Text className="text-gray-600 font-bold text-sm">3</Text>
             </View>
           </View>
           <View className="flex-row justify-between px-4">
-            <Text className="text-xs text-blue-400 font-medium">Profile</Text>
+            <Text className="text-xs text-blue-600 font-medium">Profile</Text>
             <Text className="text-xs text-gray-500">Class Info</Text>
             <Text className="text-xs text-gray-500">Complete</Text>
           </View>
