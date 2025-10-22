@@ -121,28 +121,6 @@ export const CreateTeacherScreen: React.FC = () => {
           </Text>
         </Animated.View>
 
-        {/* Progress Indicator */}
-        <View className="mb-6">
-          <View className="flex-row items-center justify-center mb-2">
-            <View className="w-8 h-8 rounded-full bg-blue-600 items-center justify-center">
-              <Text className="text-white font-bold text-sm">1</Text>
-            </View>
-            <View className="w-16 h-0.5 bg-gray-300" />
-            <View className="w-8 h-8 rounded-full bg-gray-300 items-center justify-center">
-              <Text className="text-gray-600 font-bold text-sm">2</Text>
-            </View>
-            <View className="w-16 h-0.5 bg-gray-300" />
-            <View className="w-8 h-8 rounded-full bg-gray-300 items-center justify-center">
-              <Text className="text-gray-600 font-bold text-sm">3</Text>
-            </View>
-          </View>
-          <View className="flex-row justify-between px-4">
-            <Text className="text-xs text-blue-600 font-medium">Profile</Text>
-            <Text className="text-xs text-gray-500">Class Info</Text>
-            <Text className="text-xs text-gray-500">Complete</Text>
-          </View>
-        </View>
-
         {/* Form */}
         <TeacherForm
           onSubmit={handleCreateTeacher}
