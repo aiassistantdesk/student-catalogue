@@ -149,7 +149,7 @@ export const DashboardScreen: React.FC = () => {
             <GraduationCap size={28} color="#3b82f6" />
           </View>
           <View className="ml-3">
-            <Text className="text-xl font-bold text-gray-900">EduClassroom</Text>
+            <Text className="text-xl font-bold text-gray-900">Dashboard</Text>
             {currentSession && (
               <Text className="text-xs text-gray-500">
                 Class {currentSession.teacher.classStandard}{currentSession.teacher.division ? `-${currentSession.teacher.division}` : ''} • {currentSession.academicYear}
