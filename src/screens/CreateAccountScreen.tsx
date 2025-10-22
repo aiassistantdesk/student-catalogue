@@ -177,7 +177,7 @@ export const CreateAccountScreen: React.FC = () => {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-gray-900"
+      className="flex-1 bg-gray-50"
     >
       <Animated.View
         className="flex-1 justify-center px-6"
@@ -196,10 +196,10 @@ export const CreateAccountScreen: React.FC = () => {
           <View className="bg-blue-600 rounded-full p-5 mb-4 shadow-xl">
             <BookOpen size={48} color="#fff" />
           </View>
-          <Text className="text-4xl font-bold text-white mb-2">
+          <Text className="text-4xl font-bold text-gray-900 mb-2">
             Create Account
           </Text>
-          <Text className="text-gray-400 text-center text-base">
+          <Text className="text-gray-600 text-center text-base">
             Join and start managing your students
           </Text>
         </Animated.View>
@@ -213,20 +213,20 @@ export const CreateAccountScreen: React.FC = () => {
           <View className="space-y-4">
             {/* Email Input */}
             <View>
-              <Text className="text-gray-300 mb-2 text-sm font-medium">
+              <Text className="text-gray-700 mb-2 text-sm font-medium">
                 Email Address
               </Text>
               <View className="relative">
                 <TextInput
-                  className={`bg-gray-800 text-white px-4 py-4 rounded-xl border-2 ${
+                  className={`bg-white text-gray-900 px-4 py-4 rounded-xl border-2 ${
                     emailValid === false
                       ? 'border-red-500'
                       : emailValid === true
                       ? 'border-green-500'
-                      : 'border-gray-700'
+                      : 'border-gray-300'
                   } focus:border-blue-500`}
                   placeholder="Enter your email"
-                  placeholderTextColor="#6B7280"
+                  placeholderTextColor="#9CA3AF"
                   value={email}
                   onChangeText={handleEmailChange}
                   keyboardType="email-address"
@@ -247,20 +247,20 @@ export const CreateAccountScreen: React.FC = () => {
 
             {/* Password Input */}
             <View className="mt-4">
-              <Text className="text-gray-300 mb-2 text-sm font-medium">
+              <Text className="text-gray-700 mb-2 text-sm font-medium">
                 Password
               </Text>
               <View className="relative">
                 <TextInput
-                  className={`bg-gray-800 text-white px-4 py-4 rounded-xl border-2 ${
+                  className={`bg-white text-gray-900 px-4 py-4 rounded-xl border-2 ${
                     passwordValid === false
                       ? 'border-red-500'
                       : passwordValid === true
                       ? 'border-green-500'
-                      : 'border-gray-700'
+                      : 'border-gray-300'
                   } focus:border-blue-500 pr-12`}
                   placeholder="Enter your password"
-                  placeholderTextColor="#6B7280"
+                  placeholderTextColor="#9CA3AF"
                   value={password}
                   onChangeText={handlePasswordChange}
                   secureTextEntry={!showPassword}
@@ -273,19 +273,19 @@ export const CreateAccountScreen: React.FC = () => {
                   disabled={isLoading}
                 >
                   {showPassword ? (
-                    <EyeOff size={20} color="#9CA3AF" />
+                    <EyeOff size={20} color="#6B7280" />
                   ) : (
-                    <Eye size={20} color="#9CA3AF" />
+                    <Eye size={20} color="#6B7280" />
                   )}
                 </TouchableOpacity>
               </View>
               {passwordValid === false && password.length > 0 && (
-                <Text className="text-red-400 text-xs mt-1 ml-1">
+                <Text className="text-red-500 text-xs mt-1 ml-1">
                   At least 6 characters required
                 </Text>
               )}
               {passwordValid === null && (
-                <Text className="text-gray-500 text-xs mt-1 ml-1">
+                <Text className="text-gray-600 text-xs mt-1 ml-1">
                   Minimum 6 characters
                 </Text>
               )}
@@ -293,20 +293,20 @@ export const CreateAccountScreen: React.FC = () => {
 
             {/* Confirm Password Input */}
             <View className="mt-4">
-              <Text className="text-gray-300 mb-2 text-sm font-medium">
+              <Text className="text-gray-700 mb-2 text-sm font-medium">
                 Confirm Password
               </Text>
               <View className="relative">
                 <TextInput
-                  className={`bg-gray-800 text-white px-4 py-4 rounded-xl border-2 ${
+                  className={`bg-white text-gray-900 px-4 py-4 rounded-xl border-2 ${
                     confirmPasswordValid === false
                       ? 'border-red-500'
                       : confirmPasswordValid === true
                       ? 'border-green-500'
-                      : 'border-gray-700'
+                      : 'border-gray-300'
                   } focus:border-blue-500 pr-12`}
                   placeholder="Confirm your password"
-                  placeholderTextColor="#6B7280"
+                  placeholderTextColor="#9CA3AF"
                   value={confirmPassword}
                   onChangeText={handleConfirmPasswordChange}
                   secureTextEntry={!showConfirmPassword}
@@ -319,9 +319,9 @@ export const CreateAccountScreen: React.FC = () => {
                   disabled={isLoading}
                 >
                   {showConfirmPassword ? (
-                    <EyeOff size={20} color="#9CA3AF" />
+                    <EyeOff size={20} color="#6B7280" />
                   ) : (
-                    <Eye size={20} color="#9CA3AF" />
+                    <Eye size={20} color="#6B7280" />
                   )}
                 </TouchableOpacity>
                 {confirmPasswordValid !== null && (
@@ -335,7 +335,7 @@ export const CreateAccountScreen: React.FC = () => {
                 )}
               </View>
               {confirmPasswordValid === false && confirmPassword.length > 0 && (
-                <Text className="text-red-400 text-xs mt-1 ml-1">
+                <Text className="text-red-500 text-xs mt-1 ml-1">
                   Passwords do not match
                 </Text>
               )}
@@ -344,14 +344,14 @@ export const CreateAccountScreen: React.FC = () => {
             {/* Error Messages */}
             {validationError && (
               <Animated.View
-                className="bg-red-900/30 border border-red-600 rounded-xl p-4 mt-4"
+                className="bg-red-50 border border-red-300 rounded-xl p-4 mt-4"
                 style={{
                   opacity: fadeAnim,
                 }}
               >
                 <View className="flex-row items-center">
                   <AlertCircle size={18} color="#ef4444" />
-                  <Text className="text-red-400 text-sm ml-2 flex-1">
+                  <Text className="text-red-600 text-sm ml-2 flex-1">
                     {validationError}
                   </Text>
                 </View>
@@ -374,19 +374,19 @@ export const CreateAccountScreen: React.FC = () => {
 
             {/* Login Link */}
             <View className="mt-6 flex-row justify-center items-center">
-              <Text className="text-gray-400">Already have an account? </Text>
+              <Text className="text-gray-600">Already have an account? </Text>
               <TouchableOpacity
                 onPress={() => navigation.navigate('Login')}
                 disabled={isLoading}
                 activeOpacity={0.7}
               >
-                <Text className="text-blue-500 font-semibold">Login</Text>
+                <Text className="text-blue-600 font-semibold">Login</Text>
               </TouchableOpacity>
             </View>
 
             {/* Demo Info */}
-            <View className="mt-6 bg-gray-800/50 rounded-xl p-4 border border-gray-700">
-              <Text className="text-gray-400 text-xs text-center">
+            <View className="mt-6 bg-blue-50 rounded-xl p-4 border border-blue-200">
+              <Text className="text-blue-600 text-xs text-center">
                 🔒 Your credentials are stored securely on your device
               </Text>
             </View>
