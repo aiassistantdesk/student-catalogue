@@ -103,7 +103,7 @@ export const ProfileMenu: React.FC = () => {
           <TouchableOpacity activeOpacity={1} onPress={(e) => e.stopPropagation()}>
             <View className="bg-white rounded-2xl shadow-2xl w-80">
               {/* Profile Header */}
-              <View className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 rounded-t-2xl">
+              <View className="bg-blue-600 p-6 rounded-t-2xl">
                 <View className="flex-row items-center mb-4">
                   <View className="w-16 h-16 rounded-full bg-white items-center justify-center">
                     <Text className="text-blue-600 font-bold text-xl">{getInitials(teacher.name)}</Text>
