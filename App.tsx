@@ -19,7 +19,6 @@ const linking = {
       MainTabs: {
         path: '',
         screens: {
-          Dashboard: 'dashboard',
           Students: 'students',
           Settings: 'settings',
         },

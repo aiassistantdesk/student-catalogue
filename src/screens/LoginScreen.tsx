@@ -136,7 +136,7 @@ export const LoginScreen: React.FC = () => {
         shakeAnimation();
         toast.error('Login Failed', result.error || 'Please check your credentials');
       } else {
-        toast.success('Welcome back!', 'Login successful');
+        toast.success('Welcome!', 'Login successful');
       }
     } catch (error) {
       console.error('Error in handleLogin:', error);
@@ -168,7 +168,7 @@ export const LoginScreen: React.FC = () => {
             <BookOpen size={48} color="#fff" />
           </View>
           <Text className="text-4xl font-bold text-gray-900 mb-2">
-            Welcome Back
+            Welcome
           </Text>
           <Text className="text-gray-600 text-center text-base">
             Sign in to manage your students

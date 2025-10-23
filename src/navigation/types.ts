@@ -14,7 +14,6 @@ export type RootStackParamList = {
 
 // Bottom Tab Navigator
 export type TabParamList = {
-  Dashboard: undefined;
   Students: undefined;
   Settings: undefined;
 };

@@ -1,8 +1,7 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Home, Users, Settings } from 'lucide-react-native';
+import { Users, Settings } from 'lucide-react-native';
 import { TabParamList } from './types';
-import { DashboardScreen } from '../screens/DashboardScreen';
 import { StudentsScreen } from '../screens/StudentsScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 
@@ -11,7 +10,7 @@ const Tab = createBottomTabNavigator<TabParamList>();
 export const TabNavigator: React.FC = () => {
   return (
     <Tab.Navigator
-      initialRouteName="Dashboard"
+      initialRouteName="Students"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: '#2563eb',
@@ -34,13 +33,6 @@ export const TabNavigator: React.FC = () => {
         },
       }}
     >
-      <Tab.Screen
-        name="Dashboard"
-        component={DashboardScreen}
-        options={{
-          tabBarIcon: ({ color, size }) => <Home size={26} color={color} />,
-        }}
-      />
       <Tab.Screen
         name="Students"
         component={StudentsScreen}
