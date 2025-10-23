@@ -165,9 +165,10 @@ export const SettingsScreen: React.FC = () => {
         return;
       }
 
-      // Use teacher's class and division for all sample students
+      // Use teacher's class, division, and academic year for all sample students
       const teacherClass = currentSession.teacher.classStandard;
       const teacherDivision = currentSession.teacher.division || '';
+      const academicYear = currentSession.academicYear;
 
       const sampleStudents: Student[] = [];
       for (let i = 0; i < 10; i++) {
@@ -179,6 +180,7 @@ export const SettingsScreen: React.FC = () => {
           studentFullName: faker.person.fullName(),
           classStandard: teacherClass, // Use teacher's class
           division: teacherDivision, // Use teacher's division
+          academicYear: academicYear, // Use current academic year - CRITICAL for filtering!
           saralId: `SR${faker.string.numeric(9)}`,
           aparId: `AP${faker.string.numeric(9)}`,
           penNo: `PEN${faker.string.numeric(9)}`,
@@ -199,6 +201,7 @@ export const SettingsScreen: React.FC = () => {
           casteCategory: faker.helpers.arrayElement(['General', 'OBC', 'SC', 'ST']),
           fullAddress: faker.location.streetAddress(true),
           studentBankAccountNo: faker.finance.accountNumber(),
+          teacherId: currentSession.teacher.id,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
