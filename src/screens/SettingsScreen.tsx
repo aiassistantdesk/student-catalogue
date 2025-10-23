@@ -161,6 +161,7 @@ export const SettingsScreen: React.FC = () => {
 
       if (!currentSession) {
         toast.error('No Session', 'Please set up your teacher profile first');
+        setIsGenerating(false);
         return;
       }
 
@@ -204,9 +205,13 @@ export const SettingsScreen: React.FC = () => {
         sampleStudents.push(student);
       }
 
+      // Add all students
       for (const student of sampleStudents) {
         await addStudent(student);
       }
+
+      // Refresh the student list to show new students
+      await refreshStudents();
 
       toast.success(
         'Sample Data Added',
