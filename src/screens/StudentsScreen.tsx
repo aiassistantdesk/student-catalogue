@@ -317,6 +317,8 @@ export const StudentsScreen: React.FC = () => {
                 onFilterChange={handleFilterChange}
                 availableClasses={availableClasses}
                 availableDivisions={availableDivisions}
+                defaultClass={currentSession?.teacher.classStandard}
+                defaultDivision={currentSession?.teacher.division}
               />
             </View>
             <View className="mr-3">

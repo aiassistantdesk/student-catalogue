@@ -8,6 +8,8 @@ interface FilterControlsProps {
   onFilterChange: (filters: FilterOptions) => void;
   availableClasses: string[];
   availableDivisions: string[];
+  defaultClass?: string;
+  defaultDivision?: string;
 }
 
 export interface FilterOptions {
@@ -22,9 +24,14 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
   onFilterChange,
   availableClasses,
   availableDivisions,
+  defaultClass,
+  defaultDivision,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
-  const [filters, setFilters] = useState<FilterOptions>({});
+  const [filters, setFilters] = useState<FilterOptions>({
+    classStandard: defaultClass || '',
+    division: defaultDivision || '',
+  });
 
   const classOptions: SelectOption[] = [
     { label: 'All Classes', value: '' },
