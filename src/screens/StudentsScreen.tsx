@@ -64,8 +64,8 @@ const StudentCard: React.FC<{
   };
 
   const getAvatarColor = () => {
-    const colors = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#06b6d4'];
-    return colors[index % colors.length];
+    // Blue for male, pink for female
+    return student.gender === 'male' ? '#3b82f6' : '#ec4899';
   };
 
   // Calculate responsive width and margin
@@ -373,7 +373,7 @@ export const StudentsScreen: React.FC = () => {
                     {/* Avatar */}
                     <View
                       className="w-12 h-12 rounded-full items-center justify-center"
-                      style={{ backgroundColor: ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#06b6d4'][idx % 6] }}
+                      style={{ backgroundColor: student.gender === 'male' ? '#3b82f6' : '#ec4899' }}
                     >
                       <Text className="text-base font-bold text-white">
                         {student.studentFullName.split(' ').map(n => n.charAt(0)).slice(0, 2).join('')}
