@@ -130,16 +130,26 @@ export const SettingsScreen: React.FC = () => {
   const generateSampleData = async () => {
     try {
       setIsGenerating(true);
+
+      if (!currentSession) {
+        toast.error('No Session', 'Please set up your teacher profile first');
+        return;
+      }
+
+      // Use teacher's class and division for all sample students
+      const teacherClass = currentSession.teacher.classStandard;
+      const teacherDivision = currentSession.teacher.division || '';
+
       const sampleStudents: Student[] = [];
       for (let i = 0; i < 10; i++) {
         const birthDate = faker.date.between({ from: '2010-01-01', to: '2012-12-31' }).toISOString().split('T')[0];
         const student: Student = {
           id: generateId(),
-          rollNo: faker.string.numeric(3),
+          rollNo: (i + 1).toString().padStart(2, '0'), // Sequential roll numbers: 01, 02, 03...
           registerName: faker.person.fullName(),
           studentFullName: faker.person.fullName(),
-          classStandard: faker.helpers.arrayElement(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']),
-          division: faker.helpers.arrayElement(['A', 'B', 'C']),
+          classStandard: teacherClass, // Use teacher's class
+          division: teacherDivision, // Use teacher's division
           saralId: `SR${faker.string.numeric(9)}`,
           aparId: `AP${faker.string.numeric(9)}`,
           penNo: `PEN${faker.string.numeric(9)}`,
@@ -170,7 +180,10 @@ export const SettingsScreen: React.FC = () => {
         await addStudent(student);
       }
 
-      toast.success('Sample Data Added', `Added ${sampleStudents.length} sample students`);
+      toast.success(
+        'Sample Data Added',
+        `Added ${sampleStudents.length} students for Class ${teacherClass}${teacherDivision ? `-${teacherDivision}` : ''}`
+      );
     } catch (error) {
       toast.error('Generation Failed', 'Could not generate sample data');
       console.error(error);
