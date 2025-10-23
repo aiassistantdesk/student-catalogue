@@ -59,9 +59,37 @@ export const SettingsScreen: React.FC = () => {
 
   const handleClearData = async () => {
     try {
+      // First, automatically export data as backup
+      if (students.length > 0) {
+        toast.info('Exporting Backup', 'Creating backup before deletion...');
+
+        const jsonData = await exportStudentsToJSON();
+
+        if (Platform.OS === 'web') {
+          // For web: Download as file
+          const blob = new Blob([jsonData], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `students-backup-${new Date().getTime()}.json`;
+          link.click();
+          URL.revokeObjectURL(url);
+        } else {
+          // For mobile: Share
+          await Share.share({
+            message: jsonData,
+            title: 'Students Backup Before Deletion',
+          });
+        }
+
+        // Small delay to ensure export completes
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+
+      // Then clear the data
       await clearAllData();
       setClearModalVisible(false);
-      toast.success('Data Cleared', 'All student data has been removed');
+      toast.success('Data Cleared', `Backup exported. All student data has been removed.`);
     } catch (error) {
       toast.error('Clear Failed', 'Could not clear data. Please try again.');
       console.error(error);
@@ -380,14 +408,16 @@ export const SettingsScreen: React.FC = () => {
               </Text>
             </View>
           </View>
-          <View className="bg-yellow-50 p-3 rounded-lg border border-yellow-200 mb-2">
+          <View className="bg-blue-50 p-3 rounded-lg border border-blue-200 mb-2">
+            <Text className="text-blue-900 text-sm text-center font-semibold">
+              💾 Backup will be automatically exported before deletion
+            </Text>
+          </View>
+          <View className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
             <Text className="text-yellow-900 text-sm text-center font-semibold">
               ⚠️ This action cannot be undone
             </Text>
           </View>
-          <Text className="text-gray-500 text-sm text-center">
-            Consider exporting your data before proceeding
-          </Text>
         </View>
       </Modal>
     </View>
