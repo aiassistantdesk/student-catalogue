@@ -271,24 +271,6 @@ export const StudentsScreen: React.FC = () => {
           </View>
         </View>
         <View className="flex-row items-center">
-          {/* View Toggle */}
-          <View className="flex-row bg-gray-100 rounded-lg p-1 mr-3">
-            <TouchableOpacity
-              onPress={() => setViewMode('card')}
-              className={`px-3 py-2 rounded-md ${viewMode === 'card' ? 'bg-white' : ''}`}
-              style={viewMode === 'card' ? shadows.sm : {}}
-            >
-              <LayoutGrid size={18} color={viewMode === 'card' ? '#2563eb' : '#6b7280'} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setViewMode('list')}
-              className={`px-3 py-2 rounded-md ${viewMode === 'list' ? 'bg-white' : ''}`}
-              style={viewMode === 'list' ? shadows.sm : {}}
-            >
-              <List size={18} color={viewMode === 'list' ? '#2563eb' : '#6b7280'} />
-            </TouchableOpacity>
-          </View>
-
           <TouchableOpacity
             onPress={() => navigation.navigate('AddStudent')}
             className="px-4 py-2 bg-blue-600 rounded-lg flex-row items-center mr-4"
@@ -337,11 +319,30 @@ export const StudentsScreen: React.FC = () => {
                 availableDivisions={availableDivisions}
               />
             </View>
-            <SortControls
-              onSortChange={handleSortChange}
-              currentField={sortOptions.field}
-              currentOrder={sortOptions.order}
-            />
+            <View className="mr-3">
+              <SortControls
+                onSortChange={handleSortChange}
+                currentField={sortOptions.field}
+                currentOrder={sortOptions.order}
+              />
+            </View>
+            {/* View Toggle */}
+            <View className="flex-row bg-gray-100 rounded-lg p-1">
+              <TouchableOpacity
+                onPress={() => setViewMode('card')}
+                className={`px-3 py-2 rounded-md ${viewMode === 'card' ? 'bg-white' : ''}`}
+                style={viewMode === 'card' ? shadows.sm : {}}
+              >
+                <LayoutGrid size={18} color={viewMode === 'card' ? '#2563eb' : '#6b7280'} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setViewMode('list')}
+                className={`px-3 py-2 rounded-md ${viewMode === 'list' ? 'bg-white' : ''}`}
+                style={viewMode === 'list' ? shadows.sm : {}}
+              >
+                <List size={18} color={viewMode === 'list' ? '#2563eb' : '#6b7280'} />
+              </TouchableOpacity>
+            </View>
           </Animated.View>
 
           {/* Students Grid or List */}
