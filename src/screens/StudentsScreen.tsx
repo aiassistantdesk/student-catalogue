@@ -257,7 +257,9 @@ export const StudentsScreen: React.FC = () => {
         style={{ opacity: headerFadeAnim, ...shadows.sm }}
       >
         <View className="flex-row items-center">
-          <GraduationCap size={28} color="#3b82f6" />
+          <View className="bg-blue-100 rounded-full p-2">
+            <GraduationCap size={28} color="#3b82f6" />
+          </View>
           <View className="ml-3">
             <Text className="text-xl font-bold text-gray-900">Student List</Text>
             {currentSession && (
