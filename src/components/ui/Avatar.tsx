@@ -7,6 +7,7 @@ interface AvatarProps {
   photoUrl?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
+  gender?: 'male' | 'female';
 }
 
 export const Avatar: React.FC<AvatarProps> = ({
@@ -14,6 +15,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   photoUrl,
   size = 'md',
   className = '',
+  gender,
 }) => {
   const getSizeClasses = () => {
     switch (size) {
@@ -47,8 +49,15 @@ export const Avatar: React.FC<AvatarProps> = ({
 
   const initials = getInitials(name);
 
-  // Generate a consistent color based on the name
+  // Get color based on gender (blue for male, pink for female) or fallback to name-based color
   const getColorFromName = (name: string) => {
+    if (gender === 'male') {
+      return 'bg-blue-500';
+    } else if (gender === 'female') {
+      return 'bg-pink-500';
+    }
+
+    // Fallback to name-based color if gender not provided
     const colors = [
       'bg-blue-500',
       'bg-green-500',

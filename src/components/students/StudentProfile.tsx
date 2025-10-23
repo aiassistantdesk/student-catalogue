@@ -19,6 +19,7 @@ export const StudentProfile: React.FC<StudentProfileProps> = ({ student }) => {
           name={student.studentFullName}
           photoUrl={student.photoUrl}
           size="xl"
+          gender={student.gender}
         />
         <Text className="text-2xl font-bold text-gray-900 mt-4 text-center">
           {student.studentFullName}
