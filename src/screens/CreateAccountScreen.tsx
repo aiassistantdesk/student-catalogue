@@ -165,7 +165,7 @@ export const CreateAccountScreen: React.FC = () => {
         shakeAnimation();
         toast.error('Account Creation Failed', result.error || 'Please try again');
       } else {
-        toast.success('Account Created!', 'Welcome to Classroom Dashboard');
+        toast.success('Account Created!', 'Welcome to Classroom Manager');
       }
     } catch (error) {
       console.error('Error in handleCreateAccount:', error);

@@ -74,9 +74,9 @@ export const CreateTeacherScreen: React.FC = () => {
       await saveTeacher(newTeacher);
       await checkProfileCompletion(); // Update profile completion status
 
-      toast.success('Profile Created!', 'Welcome to Classroom Dashboard');
+      toast.success('Profile Created!', 'Welcome to Classroom Manager');
 
-      // Navigate to dashboard after a short delay
+      // Navigate to students page after a short delay
       setTimeout(() => {
         navigation.reset({
           index: 0,
