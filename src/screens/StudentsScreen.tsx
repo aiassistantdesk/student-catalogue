@@ -6,7 +6,7 @@ import { RootStackParamList } from '../navigation/types';
 import { useStudents } from '../contexts/StudentContext';
 import { FilterOptions, FilterControls, SortControls } from '../components/students';
 import { SearchBar, Modal, Button, LoadingSpinner, ProfileMenu } from '../components/ui';
-import { UserPlus, AlertTriangle, GraduationCap, Edit2, Trash2, Eye } from 'lucide-react-native';
+import { UserPlus, AlertTriangle, GraduationCap, Edit2, Trash2, Eye, LayoutGrid, List } from 'lucide-react-native';
 import { useTeacher } from '../contexts/TeacherContext';
 import { Student, StudentSortField, SortOrder } from '../types/student';
 import { toast } from '../components/ui/Toast';
@@ -179,6 +179,7 @@ export const StudentsScreen: React.FC = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
+  const [viewMode, setViewMode] = useState<'card' | 'list'>('card'); // Toggle between card and list view
 
   // Responsive grid columns: 1 column on mobile, 2 on tablet, 4 on desktop
   const columns = useGridColumns(1, 2, 4);
@@ -270,6 +271,24 @@ export const StudentsScreen: React.FC = () => {
           </View>
         </View>
         <View className="flex-row items-center">
+          {/* View Toggle */}
+          <View className="flex-row bg-gray-100 rounded-lg p-1 mr-3">
+            <TouchableOpacity
+              onPress={() => setViewMode('card')}
+              className={`px-3 py-2 rounded-md ${viewMode === 'card' ? 'bg-white' : ''}`}
+              style={viewMode === 'card' ? shadows.sm : {}}
+            >
+              <LayoutGrid size={18} color={viewMode === 'card' ? '#2563eb' : '#6b7280'} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setViewMode('list')}
+              className={`px-3 py-2 rounded-md ${viewMode === 'list' ? 'bg-white' : ''}`}
+              style={viewMode === 'list' ? shadows.sm : {}}
+            >
+              <List size={18} color={viewMode === 'list' ? '#2563eb' : '#6b7280'} />
+            </TouchableOpacity>
+          </View>
+
           <TouchableOpacity
             onPress={() => navigation.navigate('AddStudent')}
             className="px-4 py-2 bg-blue-600 rounded-lg flex-row items-center mr-4"
@@ -325,21 +344,83 @@ export const StudentsScreen: React.FC = () => {
             />
           </Animated.View>
 
-          {/* Students Grid */}
+          {/* Students Grid or List */}
           {filteredStudents.length > 0 ? (
-            <View className="flex-row flex-wrap">
-              {filteredStudents.map((student, idx) => (
-                <StudentCard
-                  key={student.id}
-                  student={student}
-                  index={idx}
-                  columns={columns}
-                  onEdit={() => navigation.navigate('EditStudent', { studentId: student.id })}
-                  onDelete={() => handleDeleteRequest(student)}
-                  onView={() => navigation.navigate('StudentDetail', { studentId: student.id })}
-                />
-              ))}
-            </View>
+            viewMode === 'card' ? (
+              <View className="flex-row flex-wrap">
+                {filteredStudents.map((student, idx) => (
+                  <StudentCard
+                    key={student.id}
+                    student={student}
+                    index={idx}
+                    columns={columns}
+                    onEdit={() => navigation.navigate('EditStudent', { studentId: student.id })}
+                    onDelete={() => handleDeleteRequest(student)}
+                    onView={() => navigation.navigate('StudentDetail', { studentId: student.id })}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View className="bg-white rounded-2xl border border-gray-200">
+                {filteredStudents.map((student, idx) => (
+                  <TouchableOpacity
+                    key={student.id}
+                    onPress={() => navigation.navigate('StudentDetail', { studentId: student.id })}
+                    className={`flex-row items-center px-4 py-4 ${idx !== filteredStudents.length - 1 ? 'border-b border-gray-100' : ''}`}
+                    activeOpacity={0.7}
+                  >
+                    {/* Avatar */}
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center"
+                      style={{ backgroundColor: ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#06b6d4'][idx % 6] }}
+                    >
+                      <Text className="text-base font-bold text-white">
+                        {student.studentFullName.split(' ').map(n => n.charAt(0)).slice(0, 2).join('')}
+                      </Text>
+                    </View>
+
+                    {/* Student Info */}
+                    <View className="flex-1 ml-4">
+                      <Text className="text-base font-semibold text-gray-900" numberOfLines={1}>
+                        {student.studentFullName}
+                      </Text>
+                      <Text className="text-sm text-gray-500 mt-0.5">
+                        Roll No. {student.rollNo} • Class {student.classStandard}{student.division}
+                      </Text>
+                    </View>
+
+                    {/* Gender Badge */}
+                    <View className={`px-3 py-1.5 rounded-full mr-3 ${student.gender === 'male' ? 'bg-blue-50' : 'bg-pink-50'}`}>
+                      <Text className={`text-xs font-medium ${student.gender === 'male' ? 'text-blue-600' : 'text-pink-600'}`}>
+                        {student.gender === 'male' ? 'Male' : 'Female'}
+                      </Text>
+                    </View>
+
+                    {/* Action Buttons */}
+                    <View className="flex-row">
+                      <TouchableOpacity
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          navigation.navigate('EditStudent', { studentId: student.id });
+                        }}
+                        className="p-2 bg-gray-100 rounded-lg mr-2"
+                      >
+                        <Edit2 size={16} color="#4b5563" />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          handleDeleteRequest(student);
+                        }}
+                        className="p-2 bg-red-50 rounded-lg"
+                      >
+                        <Trash2 size={16} color="#ef4444" />
+                      </TouchableOpacity>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )
           ) : (
             <Animated.View
               className="bg-white rounded-2xl p-12 border-2 border-dashed border-gray-300 items-center"
