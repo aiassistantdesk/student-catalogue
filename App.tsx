@@ -1,15 +1,17 @@
 import './global.css';
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, LinkingOptions } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from './src/contexts/AuthContext';
 import { TeacherProvider } from './src/contexts/TeacherContext';
 import { StudentProvider } from './src/contexts/StudentContext';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import Toast from 'react-native-toast-message';
+import { Platform, Linking } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Linking configuration for web URLs
-const linking = {
+const linking: LinkingOptions<ReactNavigation.RootParamList> = {
   prefixes: ['http://localhost:8081', 'https://localhost:8081'],
   config: {
     screens: {
@@ -31,12 +33,58 @@ const linking = {
   },
 };
 
+const PERSISTENCE_KEY = 'NAVIGATION_STATE';
+
 export default function App() {
-  console.log('App component rendering...');
+  const [isReady, setIsReady] = React.useState(false);
+  const [initialState, setInitialState] = React.useState();
+  const [linkingEnabled, setLinkingEnabled] = React.useState(false);
+
+  React.useEffect(() => {
+    const restoreState = async () => {
+      try {
+        const initialUrl = await Linking.getInitialURL();
+
+        if (Platform.OS === 'web' || initialUrl === null) {
+          const savedStateString = Platform.OS === 'web'
+            ? localStorage.getItem(PERSISTENCE_KEY)
+            : await AsyncStorage.getItem(PERSISTENCE_KEY);
+
+          const state = savedStateString ? JSON.parse(savedStateString) : undefined;
+
+          if (state !== undefined) {
+            setInitialState(state);
+          }
+        }
+      } finally {
+        setIsReady(true);
+        setLinkingEnabled(true);
+      }
+    };
+
+    if (!isReady) {
+      restoreState();
+    }
+  }, [isReady]);
+
+  if (!isReady) {
+    return null;
+  }
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer linking={linking} fallback={<></>}>
+      <NavigationContainer
+        initialState={initialState}
+        onStateChange={(state) => {
+          if (Platform.OS === 'web') {
+            localStorage.setItem(PERSISTENCE_KEY, JSON.stringify(state));
+          } else {
+            AsyncStorage.setItem(PERSISTENCE_KEY, JSON.stringify(state));
+          }
+        }}
+        linking={linkingEnabled ? linking : undefined}
+        fallback={<></>}
+      >
         <AuthProvider>
           <TeacherProvider>
             <StudentProvider>

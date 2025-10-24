@@ -1,4 +1,6 @@
 import Toast from 'react-native-toast-message';
+import { View, Text } from 'react-native';
+import { CheckCircle, XCircle, Info } from 'lucide-react-native';
 
 export type ToastType = 'success' | 'error' | 'info';
 
@@ -27,46 +29,136 @@ export const showToast = ({
 
 export const toastConfig = {
   success: (props: any) => (
-    <Toast.BaseToast
-      {...props}
-      style={{ borderLeftColor: '#10b981', borderLeftWidth: 6 }}
-      contentContainerStyle={{ paddingHorizontal: 15 }}
-      text1Style={{
-        fontSize: 16,
-        fontWeight: '600',
+    <View
+      style={{
+        width: '90%',
+        maxWidth: 500,
+        backgroundColor: '#ffffff',
+        borderRadius: 16,
+        padding: 16,
+        flexDirection: 'row',
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 12,
+        elevation: 5,
+        borderLeftWidth: 4,
+        borderLeftColor: '#10b981',
       }}
-      text2Style={{
-        fontSize: 14,
-      }}
-    />
+    >
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          backgroundColor: '#d1fae5',
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginRight: 12,
+        }}
+      >
+        <CheckCircle size={24} color="#10b981" />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 2 }}>
+          {props.text1}
+        </Text>
+        {props.text2 && (
+          <Text style={{ fontSize: 14, color: '#6b7280', lineHeight: 20 }}>
+            {props.text2}
+          </Text>
+        )}
+      </View>
+    </View>
   ),
   error: (props: any) => (
-    <Toast.ErrorToast
-      {...props}
-      style={{ borderLeftColor: '#ef4444', borderLeftWidth: 6 }}
-      contentContainerStyle={{ paddingHorizontal: 15 }}
-      text1Style={{
-        fontSize: 16,
-        fontWeight: '600',
+    <View
+      style={{
+        width: '90%',
+        maxWidth: 500,
+        backgroundColor: '#ffffff',
+        borderRadius: 16,
+        padding: 16,
+        flexDirection: 'row',
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 12,
+        elevation: 5,
+        borderLeftWidth: 4,
+        borderLeftColor: '#ef4444',
       }}
-      text2Style={{
-        fontSize: 14,
-      }}
-    />
+    >
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          backgroundColor: '#fee2e2',
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginRight: 12,
+        }}
+      >
+        <XCircle size={24} color="#ef4444" />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 2 }}>
+          {props.text1}
+        </Text>
+        {props.text2 && (
+          <Text style={{ fontSize: 14, color: '#6b7280', lineHeight: 20 }}>
+            {props.text2}
+          </Text>
+        )}
+      </View>
+    </View>
   ),
   info: (props: any) => (
-    <Toast.BaseToast
-      {...props}
-      style={{ borderLeftColor: '#3b82f6', borderLeftWidth: 6 }}
-      contentContainerStyle={{ paddingHorizontal: 15 }}
-      text1Style={{
-        fontSize: 16,
-        fontWeight: '600',
+    <View
+      style={{
+        width: '90%',
+        maxWidth: 500,
+        backgroundColor: '#ffffff',
+        borderRadius: 16,
+        padding: 16,
+        flexDirection: 'row',
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 12,
+        elevation: 5,
+        borderLeftWidth: 4,
+        borderLeftColor: '#3b82f6',
       }}
-      text2Style={{
-        fontSize: 14,
-      }}
-    />
+    >
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          backgroundColor: '#dbeafe',
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginRight: 12,
+        }}
+      >
+        <Info size={24} color="#3b82f6" />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 2 }}>
+          {props.text1}
+        </Text>
+        {props.text2 && (
+          <Text style={{ fontSize: 14, color: '#6b7280', lineHeight: 20 }}>
+            {props.text2}
+          </Text>
+        )}
+      </View>
+    </View>
   ),
 };
 

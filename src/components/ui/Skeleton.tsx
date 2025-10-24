@@ -42,8 +42,8 @@ export const Skeleton: React.FC<SkeletonProps> = ({
     <Animated.View
       className={`bg-gray-300 ${className}`}
       style={{
-        width,
-        height,
+        width: width as any,
+        height: height as any,
         borderRadius,
         opacity,
       }}

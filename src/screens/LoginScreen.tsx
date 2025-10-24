@@ -13,6 +13,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../contexts/AuthContext';
 import { RootStackParamList } from '../navigation/types';
 import { BookOpen, Eye, EyeOff, CheckCircle, AlertCircle } from 'lucide-react-native';
+import { Image } from 'react-native';
 import { Button } from '../components/ui';
 import { toast } from '../components/ui/Toast';
 
@@ -20,12 +21,13 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export const LoginScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
-  const { login, isLoading } = useAuth();
+  const { login, loginWithGoogle, isLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   // Validation states
   const [emailValid, setEmailValid] = useState<boolean | null>(null);
@@ -142,6 +144,29 @@ export const LoginScreen: React.FC = () => {
       console.error('Error in handleLogin:', error);
       setValidationError('An unexpected error occurred');
       toast.error('Error', 'Something went wrong. Please try again.');
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    try {
+      setValidationError(null);
+      setGoogleLoading(true);
+
+      const result = await loginWithGoogle();
+
+      if (!result.success && result.error) {
+        setValidationError(result.error);
+        shakeAnimation();
+        toast.error('Google Sign-In Failed', result.error);
+      } else if (result.success) {
+        toast.success('Welcome!', 'Signed in with Google');
+      }
+    } catch (error) {
+      console.error('Error in handleGoogleSignIn:', error);
+      setValidationError('Failed to sign in with Google');
+      toast.error('Error', 'Something went wrong. Please try again.');
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -297,22 +322,55 @@ export const LoginScreen: React.FC = () => {
             <View className="mt-6">
               <Button
                 onPress={handleLogin}
-                loading={isLoading}
+                loading={isLoading && !googleLoading}
                 variant="primary"
                 size="lg"
                 fullWidth
                 shadow="md"
+                disabled={googleLoading}
               >
-                {isLoading ? 'Signing in...' : 'Sign In'}
+                {isLoading && !googleLoading ? 'Signing in...' : 'Sign In'}
               </Button>
             </View>
+
+            {/* Divider */}
+            <View className="mt-6 mb-4 flex-row items-center">
+              <View className="flex-1 h-px bg-gray-300" />
+              <Text className="mx-4 text-gray-500 text-sm">OR</Text>
+              <View className="flex-1 h-px bg-gray-300" />
+            </View>
+
+            {/* Google Sign-In Button */}
+            <TouchableOpacity
+              onPress={handleGoogleSignIn}
+              disabled={isLoading || googleLoading}
+              className={`bg-white border-2 border-gray-300 rounded-xl py-4 px-4 flex-row items-center justify-center shadow-sm ${
+                (isLoading || googleLoading) ? 'opacity-50' : ''
+              }`}
+              activeOpacity={0.7}
+            >
+              {googleLoading ? (
+                <Text className="text-gray-700 font-semibold text-base">
+                  Signing in...
+                </Text>
+              ) : (
+                <>
+                  <View className="mr-3">
+                    <Text style={{ fontSize: 20 }}>🔐</Text>
+                  </View>
+                  <Text className="text-gray-700 font-semibold text-base">
+                    Sign in with Google
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
 
             {/* Create Account Link */}
             <View className="mt-6 flex-row justify-center items-center">
               <Text className="text-gray-600">Don't have an account? </Text>
               <TouchableOpacity
                 onPress={() => navigation.navigate('CreateAccount')}
-                disabled={isLoading}
+                disabled={isLoading || googleLoading}
                 activeOpacity={0.7}
               >
                 <Text className="text-blue-600 font-semibold">Create one</Text>

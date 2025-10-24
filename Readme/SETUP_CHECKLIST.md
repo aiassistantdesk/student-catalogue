@@ -134,7 +134,7 @@ The app will open automatically, or go to the URL shown in the terminal (usually
 
 ### Check Authentication
 
-1. Go to: https://console.firebase.google.com/project/classroom-dashboard-3a8c9/authentication/users
+1. Go to: 
 2. After signing in, you should see your Google account listed here
 
 ### Check Firestore Data

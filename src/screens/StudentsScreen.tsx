@@ -11,7 +11,7 @@ import { useTeacher } from '../contexts/TeacherContext';
 import { Student, StudentSortField, SortOrder } from '../types/student';
 import { toast } from '../components/ui/Toast';
 import { shadows } from '../theme/shadows';
-import { useGridColumns } from '../hooks/useResponsive';
+import { useGridColumns, useResponsive } from '../hooks/useResponsive';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -77,7 +77,7 @@ const StudentCard: React.FC<{
       style={{
         opacity: fadeAnim,
         transform: [{ translateY: slideAnim }, { scale: scaleAnim }],
-        width: cardWidth,
+        width: cardWidth as any,
         marginRight,
         marginBottom: 16,
       }}
@@ -113,11 +113,6 @@ const StudentCard: React.FC<{
           <View className="px-2.5 py-1 bg-blue-50 rounded-full mr-2 mb-2">
             <Text className="text-xs font-medium text-blue-600">
               Class {student.classStandard}{student.division}
-            </Text>
-          </View>
-          <View className="px-2.5 py-1 bg-purple-50 rounded-full mr-2 mb-2">
-            <Text className="text-xs font-medium text-purple-600">
-              {student.gender === 'male' ? 'Male' : 'Female'}
             </Text>
           </View>
           <View className="px-2.5 py-1 bg-green-50 rounded-full mb-2">
@@ -183,6 +178,7 @@ export const StudentsScreen: React.FC = () => {
 
   // Responsive grid columns: 1 column on mobile, 2 on tablet, 4 on desktop
   const columns = useGridColumns(1, 2, 4);
+  const { isSmallDevice } = useResponsive();
 
   // Animation values
   const headerFadeAnim = useRef(new Animated.Value(0)).current;
@@ -270,17 +266,7 @@ export const StudentsScreen: React.FC = () => {
             )}
           </View>
         </View>
-        <View className="flex-row items-center">
-          <TouchableOpacity
-            onPress={() => navigation.navigate('AddStudent')}
-            className="px-4 py-2 bg-blue-600 rounded-lg flex-row items-center mr-4"
-            style={shadows.sm}
-          >
-            <UserPlus size={18} color="#fff" />
-            <Text className="ml-2 text-sm font-semibold text-white">Add Student</Text>
-          </TouchableOpacity>
-          <ProfileMenu />
-        </View>
+        <ProfileMenu />
       </Animated.View>
 
       <ScrollView
@@ -291,9 +277,19 @@ export const StudentsScreen: React.FC = () => {
         }
       >
         <View className="px-6 py-6">
-          {/* Title */}
+          {/* Title with Add Student Button */}
           <Animated.View style={{ opacity: headerFadeAnim }}>
-            <Text className="text-3xl font-bold text-gray-900 mb-2">Students</Text>
+            <View className="flex-row items-center justify-between mb-2">
+              <Text className="text-3xl font-bold text-gray-900">Students</Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('AddStudent')}
+                className="px-5 py-2.5 bg-blue-600 rounded-xl flex-row items-center"
+                style={shadows.sm}
+              >
+                <UserPlus size={19} color="#fff" />
+                <Text className="ml-2 text-sm font-bold text-white">Add Student</Text>
+              </TouchableOpacity>
+            </View>
             <Text className="text-sm text-gray-500 mb-6">
               {filteredStudents.length} student{filteredStudents.length !== 1 ? 's' : ''} found
             </Text>
@@ -301,50 +297,99 @@ export const StudentsScreen: React.FC = () => {
 
           {/* Search and Controls */}
           <Animated.View
-            className="flex-row items-center mb-6"
             style={{ opacity: headerFadeAnim }}
           >
-            <View className="flex-1 mr-3">
-              <SearchBar
-                value={searchQuery}
-                onChangeText={handleSearch}
-                onClear={handleClearSearch}
-                placeholder="Search students..."
-              />
-            </View>
-            <View className="mr-3">
-              <FilterControls
-                onFilterChange={handleFilterChange}
-                availableClasses={availableClasses}
-                availableDivisions={availableDivisions}
-                defaultClass={currentSession?.teacher.classStandard}
-                defaultDivision={currentSession?.teacher.division}
-              />
-            </View>
-            <View className="mr-3">
-              <SortControls
-                onSortChange={handleSortChange}
-                currentField={sortOptions.field}
-                currentOrder={sortOptions.order}
-              />
-            </View>
-            {/* View Toggle */}
-            <View className="flex-row bg-gray-100 rounded-lg p-1">
-              <TouchableOpacity
-                onPress={() => setViewMode('card')}
-                className={`px-3 py-2 rounded-md ${viewMode === 'card' ? 'bg-white' : ''}`}
-                style={viewMode === 'card' ? shadows.sm : {}}
-              >
-                <LayoutGrid size={18} color={viewMode === 'card' ? '#2563eb' : '#6b7280'} />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setViewMode('list')}
-                className={`px-3 py-2 rounded-md ${viewMode === 'list' ? 'bg-white' : ''}`}
-                style={viewMode === 'list' ? shadows.sm : {}}
-              >
-                <List size={18} color={viewMode === 'list' ? '#2563eb' : '#6b7280'} />
-              </TouchableOpacity>
-            </View>
+            {isSmallDevice ? (
+              // Mobile Layout: Search on top, controls below
+              <>
+                <View className="mb-3">
+                  <SearchBar
+                    value={searchQuery}
+                    onChangeText={handleSearch}
+                    onClear={handleClearSearch}
+                    placeholder="Search students..."
+                  />
+                </View>
+                <View className="flex-row items-center mb-6">
+                  <View className="mr-3 flex-1">
+                    <FilterControls
+                      onFilterChange={handleFilterChange}
+                      availableClasses={availableClasses}
+                      availableDivisions={availableDivisions}
+                      defaultClass={currentSession?.teacher.classStandard}
+                      defaultDivision={currentSession?.teacher.division}
+                    />
+                  </View>
+                  <View className="mr-3 flex-1">
+                    <SortControls
+                      onSortChange={handleSortChange}
+                      currentField={sortOptions.field}
+                      currentOrder={sortOptions.order}
+                    />
+                  </View>
+                  <View className="flex-row bg-gray-100 rounded-lg p-1">
+                    <TouchableOpacity
+                      onPress={() => setViewMode('card')}
+                      className={`px-3 py-2 rounded-md ${viewMode === 'card' ? 'bg-white' : ''}`}
+                      style={viewMode === 'card' ? shadows.sm : {}}
+                    >
+                      <LayoutGrid size={18} color={viewMode === 'card' ? '#2563eb' : '#6b7280'} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => setViewMode('list')}
+                      className={`px-3 py-2 rounded-md ${viewMode === 'list' ? 'bg-white' : ''}`}
+                      style={viewMode === 'list' ? shadows.sm : {}}
+                    >
+                      <List size={18} color={viewMode === 'list' ? '#2563eb' : '#6b7280'} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </>
+            ) : (
+              // Desktop Layout: All in one row
+              <View className="flex-row items-center mb-6">
+                <View className="flex-1 mr-3">
+                  <SearchBar
+                    value={searchQuery}
+                    onChangeText={handleSearch}
+                    onClear={handleClearSearch}
+                    placeholder="Search students..."
+                  />
+                </View>
+                <View className="mr-3">
+                  <FilterControls
+                    onFilterChange={handleFilterChange}
+                    availableClasses={availableClasses}
+                    availableDivisions={availableDivisions}
+                    defaultClass={currentSession?.teacher.classStandard}
+                    defaultDivision={currentSession?.teacher.division}
+                  />
+                </View>
+                <View className="mr-3">
+                  <SortControls
+                    onSortChange={handleSortChange}
+                    currentField={sortOptions.field}
+                    currentOrder={sortOptions.order}
+                  />
+                </View>
+                <View className="flex-row bg-gray-100 rounded-lg p-1">
+                  <TouchableOpacity
+                    onPress={() => setViewMode('card')}
+                    className={`px-3 py-2 rounded-md ${viewMode === 'card' ? 'bg-white' : ''}`}
+                    style={viewMode === 'card' ? shadows.sm : {}}
+                  >
+                    <LayoutGrid size={18} color={viewMode === 'card' ? '#2563eb' : '#6b7280'} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setViewMode('list')}
+                    className={`px-3 py-2 rounded-md ${viewMode === 'list' ? 'bg-white' : ''}`}
+                    style={viewMode === 'list' ? shadows.sm : {}}
+                  >
+                    <List size={18} color={viewMode === 'list' ? '#2563eb' : '#6b7280'} />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
           </Animated.View>
 
           {/* Students Grid or List */}
@@ -389,13 +434,6 @@ export const StudentsScreen: React.FC = () => {
                       </Text>
                       <Text className="text-sm text-gray-500 mt-0.5">
                         Roll No. {student.rollNo} • Class {student.classStandard}{student.division}
-                      </Text>
-                    </View>
-
-                    {/* Gender Badge */}
-                    <View className={`px-3 py-1.5 rounded-full mr-3 ${student.gender === 'male' ? 'bg-blue-50' : 'bg-pink-50'}`}>
-                      <Text className={`text-xs font-medium ${student.gender === 'male' ? 'text-blue-600' : 'text-pink-600'}`}>
-                        {student.gender === 'male' ? 'Male' : 'Female'}
                       </Text>
                     </View>
 

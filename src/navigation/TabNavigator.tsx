@@ -11,7 +11,7 @@ export const TabNavigator: React.FC = () => {
   return (
     <Tab.Navigator
       initialRouteName="Students"
-      screenOptions={{
+      screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: '#2563eb',
         tabBarInactiveTintColor: '#6b7280',
@@ -31,7 +31,8 @@ export const TabNavigator: React.FC = () => {
         tabBarIconStyle: {
           marginTop: 4,       // Added top margin for better spacing
         },
-      }}
+        tabBarLabel: route.name === 'Students' ? 'Students' : 'Settings',
+      })}
     >
       <Tab.Screen
         name="Students"

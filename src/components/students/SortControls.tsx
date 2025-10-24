@@ -19,7 +19,6 @@ const sortOptions: SortOption[] = [
   { label: 'Name', field: 'studentFullName' },
   { label: 'Roll Number', field: 'rollNo' },
   { label: 'Age', field: 'age' },
-  { label: 'Class', field: 'classStandard' },
 ];
 
 export const SortControls: React.FC<SortControlsProps> = ({

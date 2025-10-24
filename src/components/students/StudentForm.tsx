@@ -9,7 +9,8 @@ import { studentSchema, StudentFormData } from '../../utils/validation';
 import { Student, CreateStudentInput } from '../../types/student';
 import { calculateAge } from '../../utils/helpers';
 import { useTeacher } from '../../contexts/TeacherContext';
-import { Camera } from 'lucide-react-native';
+import { Camera, User, School, FileText, Heart, Ruler, Users, MapPin, Wallet, StickyNote } from 'lucide-react-native';
+import { shadows } from '../../theme/shadows';
 
 interface StudentFormProps {
   mode: 'add' | 'edit';
@@ -118,6 +119,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       const submitData: CreateStudentInput = {
         ...data,
         photoUrl: photoUri,
+        studentBankAccountNo: data.studentBankAccountNo || '',
       };
       await onSubmit(submitData);
     } catch (error) {
@@ -155,6 +157,13 @@ export const StudentForm: React.FC<StudentFormProps> = ({
     { label: 'O-', value: 'O-' },
   ];
 
+  const religionOptions: SelectOption[] = [
+    { label: 'Hindu', value: 'Hindu' },
+    { label: 'Muslim', value: 'Muslim' },
+    { label: 'Christian', value: 'Christian' },
+    { label: 'Other', value: 'Other' },
+  ];
+
   // Generate academic year options (current year - 2 to current year + 3)
   const currentYear = new Date().getFullYear();
   const academicYearOptions: SelectOption[] = [];
@@ -166,6 +175,15 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       value: `${startYear}-${endYear}`,
     });
   }
+
+  const SectionHeader = ({ icon: Icon, title, color }: { icon: any; title: string; color: string }) => (
+    <View className="flex-row items-center mb-3">
+      <View className={`${color} rounded-lg p-2 mr-2.5`}>
+        <Icon size={18} color="#ffffff" />
+      </View>
+      <Text className="text-base font-bold text-gray-900">{title}</Text>
+    </View>
+  );
 
   return (
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
@@ -185,7 +203,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       </View>
 
       {/* Section 1: Basic Information */}
-      <Text className="text-lg font-bold text-gray-900 mb-3">Basic Information</Text>
+      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={User} title="Basic Information" color="bg-blue-500" />
 
       <Controller
         control={control}
@@ -231,9 +250,11 @@ export const StudentForm: React.FC<StudentFormProps> = ({
           />
         )}
       />
+      </View>
 
       {/* Section 2: Class Information */}
-      <Text className="text-lg font-bold text-gray-900 mb-3 mt-4">Class Information</Text>
+      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={School} title="Class Information" color="bg-purple-500" />
 
       <View className="flex-row space-x-3">
         <View className="flex-1">
@@ -286,9 +307,11 @@ export const StudentForm: React.FC<StudentFormProps> = ({
           />
         )}
       />
+      </View>
 
       {/* Section 3: Government IDs */}
-      <Text className="text-lg font-bold text-gray-900 mb-3 mt-4">Government IDs</Text>
+      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={FileText} title="Government IDs" color="bg-indigo-500" />
 
       <Controller
         control={control}
@@ -352,8 +375,11 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         )}
       />
 
+      </View>
+
       {/* Section 4: Personal Information */}
-      <Text className="text-lg font-bold text-gray-900 mb-3 mt-4">Personal Information</Text>
+      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={Heart} title="Personal Information" color="bg-pink-500" />
 
       <Controller
         control={control}
@@ -420,13 +446,13 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         control={control}
         name="religion"
         render={({ field: { onChange, value } }) => (
-          <Input
+          <Select
             label="Religion"
             value={value}
-            onChangeText={onChange}
+            options={religionOptions}
+            onChange={onChange}
             error={errors.religion?.message}
             required
-            placeholder="Enter religion"
           />
         )}
       />
@@ -461,8 +487,11 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         )}
       />
 
+      </View>
+
       {/* Section 5: Physical Attributes */}
-      <Text className="text-lg font-bold text-gray-900 mb-3 mt-4">Physical Attributes</Text>
+      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={Ruler} title="Physical Attributes" color="bg-orange-500" />
 
       <View className="flex-row space-x-3">
         <View className="flex-1">
@@ -501,8 +530,11 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         </View>
       </View>
 
+      </View>
+
       {/* Section 6: Family Details */}
-      <Text className="text-lg font-bold text-gray-900 mb-3 mt-4">Family Details</Text>
+      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={Users} title="Family Details" color="bg-green-500" />
 
       <Controller
         control={control}
@@ -568,8 +600,11 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         )}
       />
 
+      </View>
+
       {/* Section 7: Address */}
-      <Text className="text-lg font-bold text-gray-900 mb-3 mt-4">Address Information</Text>
+      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={MapPin} title="Address Information" color="bg-cyan-500" />
 
       <Controller
         control={control}
@@ -588,8 +623,11 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         )}
       />
 
+      </View>
+
       {/* Section 8: Financial Information */}
-      <Text className="text-lg font-bold text-gray-900 mb-3 mt-4">Financial Information</Text>
+      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={Wallet} title="Financial Information" color="bg-emerald-500" />
 
       <Controller
         control={control}
@@ -606,8 +644,11 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         )}
       />
 
+      </View>
+
       {/* Section 9: Additional Notes */}
-      <Text className="text-lg font-bold text-gray-900 mb-3 mt-4">Additional Notes</Text>
+      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={StickyNote} title="Additional Notes" color="bg-amber-500" />
 
       <Controller
         control={control}
@@ -624,6 +665,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({
           />
         )}
       />
+      </View>
 
       {/* Action Buttons */}
       <View className="flex-row space-x-3 mt-6 mb-8">

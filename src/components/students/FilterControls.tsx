@@ -124,15 +124,6 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
       >
         <View>
           <Select
-            label="Class"
-            value={filters.classStandard || ''}
-            options={classOptions}
-            onChange={(value) =>
-              setFilters((prev) => ({ ...prev, classStandard: value || undefined }))
-            }
-          />
-
-          <Select
             label="Division"
             value={filters.division || ''}
             options={divisionOptions}

@@ -21,7 +21,8 @@ import {
   Sparkles,
   Users
 } from 'lucide-react-native';
-import { exportStudentsToJSON, importStudentsFromJSON } from '../utils/storage';
+import { exportStudentsToJSON, importStudentsFromJSON, saveStudents } from '../utils/storage';
+import { exportStudentsToCSV, importStudentsFromCSV } from '../utils/csvExport';
 import { generateId, calculateAge } from '../utils/helpers';
 import { Student } from '../types/student';
 import { faker } from '@faker-js/faker';
@@ -61,24 +62,24 @@ export const SettingsScreen: React.FC = () => {
     try {
       // First, automatically export data as backup
       if (students.length > 0) {
-        toast.info('Exporting Backup', 'Creating backup before deletion...');
+        toast.info('Exporting Backup', 'Creating CSV backup before deletion...');
 
-        const jsonData = await exportStudentsToJSON();
+        const csvData = exportStudentsToCSV(students);
 
         if (Platform.OS === 'web') {
           // For web: Download as file
-          const blob = new Blob([jsonData], { type: 'application/json' });
+          const blob = new Blob([csvData], { type: 'text/csv' });
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
-          link.download = `students-backup-${new Date().getTime()}.json`;
+          link.download = `students-backup-${new Date().getTime()}.csv`;
           link.click();
           URL.revokeObjectURL(url);
         } else {
           // For mobile: Share
           await Share.share({
-            message: jsonData,
-            title: 'Students Backup Before Deletion',
+            message: csvData,
+            title: 'Students CSV Backup Before Deletion',
           });
         }
 
@@ -89,7 +90,7 @@ export const SettingsScreen: React.FC = () => {
       // Then clear the data
       await clearAllData();
       setClearModalVisible(false);
-      toast.success('Data Cleared', `Backup exported. All student data has been removed.`);
+      toast.success('Data Cleared', `CSV backup exported. All student data has been removed.`);
     } catch (error) {
       toast.error('Clear Failed', 'Could not clear data. Please try again.');
       console.error(error);
@@ -99,23 +100,23 @@ export const SettingsScreen: React.FC = () => {
   const handleExportData = async () => {
     try {
       setIsExporting(true);
-      const jsonData = await exportStudentsToJSON();
+      const csvData = exportStudentsToCSV(students);
 
       if (Platform.OS === 'web') {
-        // For web: Download as file
-        const blob = new Blob([jsonData], { type: 'application/json' });
+        // For web: Download as CSV file
+        const blob = new Blob([csvData], { type: 'text/csv' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `students-export-${new Date().getTime()}.json`;
+        link.download = `students-export-${new Date().getTime()}.csv`;
         link.click();
         URL.revokeObjectURL(url);
-        toast.success('Export Successful', `Exported ${students.length} students`);
+        toast.success('Export Successful', `Exported ${students.length} students to CSV`);
       } else {
-        // For mobile: Share
+        // For mobile: Share as CSV
         await Share.share({
-          message: jsonData,
-          title: 'Students Export',
+          message: csvData,
+          title: 'Students CSV Export',
         });
       }
     } catch (error) {
@@ -129,28 +130,86 @@ export const SettingsScreen: React.FC = () => {
   const handleImportData = async () => {
     try {
       setIsImporting(true);
+
+      if (!currentSession) {
+        toast.error('No Session', 'Please set up your teacher profile first');
+        setIsImporting(false);
+        return;
+      }
+
       if (Platform.OS === 'web') {
-        toast.info('Not Available', 'Import is available on mobile devices');
-        return;
+        // Web: Use file input
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.csv,text/csv';
+
+        input.onchange = async (e: any) => {
+          const file = e.target.files?.[0];
+          if (!file) {
+            setIsImporting(false);
+            return;
+          }
+
+          try {
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+              try {
+                const csvContent = event.target?.result as string;
+                const importedStudents = importStudentsFromCSV(csvContent, currentSession.teacher.id);
+
+                // Batch save all imported students at once
+                const allStudents = [...students, ...importedStudents];
+                await saveStudents(allStudents);
+
+                await refreshStudents();
+                toast.success('Import Successful', `Imported ${importedStudents.length} students from CSV`);
+              } catch (error) {
+                toast.error('Import Failed', 'Failed to parse CSV: ' + (error as Error).message);
+                console.error(error);
+              } finally {
+                setIsImporting(false);
+              }
+            };
+            reader.readAsText(file);
+          } catch (error) {
+            toast.error('Import Failed', 'Could not read file');
+            console.error(error);
+            setIsImporting(false);
+          }
+        };
+
+        // Handle cancel (when user closes file picker without selecting)
+        input.oncancel = () => {
+          setIsImporting(false);
+        };
+
+        input.click();
+      } else {
+        // Mobile: Use DocumentPicker
+        const result = await DocumentPicker.getDocumentAsync({
+          type: 'text/csv',
+        });
+
+        if (result.canceled) {
+          setIsImporting(false);
+          return;
+        }
+
+        const fileUri = result.assets[0].uri;
+        const content = await FileSystem.readAsStringAsync(fileUri);
+        const importedStudents = importStudentsFromCSV(content, currentSession.teacher.id);
+
+        // Batch save all imported students at once
+        const allStudents = [...students, ...importedStudents];
+        await saveStudents(allStudents);
+
+        await refreshStudents();
+        toast.success('Import Successful', `Imported ${importedStudents.length} students from CSV`);
+        setIsImporting(false);
       }
-
-      const result = await DocumentPicker.getDocumentAsync({
-        type: 'application/json',
-      });
-
-      if (result.canceled) {
-        return;
-      }
-
-      const fileUri = result.assets[0].uri;
-      const content = await FileSystem.readAsStringAsync(fileUri);
-      await importStudentsFromJSON(content);
-      await refreshStudents();
-      toast.success('Import Successful', 'Students imported successfully');
     } catch (error) {
       toast.error('Import Failed', 'Failed to import data: ' + (error as Error).message);
       console.error(error);
-    } finally {
       setIsImporting(false);
     }
   };
@@ -193,8 +252,8 @@ export const SettingsScreen: React.FC = () => {
           bloodGroup: faker.helpers.arrayElement(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']),
           studentFatherName: faker.person.fullName({ sex: 'male' }),
           studentMotherName: faker.person.fullName({ sex: 'female' }),
-          fatherMobileNo: faker.phone.number('##########'),
-          motherMobileNo: faker.phone.number('##########'),
+          fatherMobileNo: faker.string.numeric(10),
+          motherMobileNo: faker.string.numeric(10),
           motherTongue: faker.helpers.arrayElement(['English', 'Hindi', 'Marathi', 'Gujarati', 'Tamil']),
           religion: faker.helpers.arrayElement(['Hindu', 'Muslim', 'Christian', 'Sikh', 'Buddhist']),
           caste: faker.helpers.arrayElement(['General', 'OBC', 'SC', 'ST']),
@@ -256,16 +315,6 @@ export const SettingsScreen: React.FC = () => {
           }}
         >
           <View className="px-6 py-6">
-            {/* Title Section */}
-            <View className="mb-6">
-              <Text className="text-3xl font-bold text-gray-900 mb-2">
-                App Settings
-              </Text>
-              <Text className="text-base text-gray-600">
-                Manage your classroom data and app configuration
-              </Text>
-            </View>
-
             {/* Data Statistics Card */}
             <Animated.View
               className="bg-white p-6 rounded-2xl border border-gray-200 mb-6"
@@ -314,7 +363,10 @@ export const SettingsScreen: React.FC = () => {
               >
                 <View className="flex-row items-center flex-1">
                   <Download size={20} color="#ffffff" />
-                  <Text className="ml-3 text-base font-semibold text-white">Export Data</Text>
+                  <View className="ml-3">
+                    <Text className="text-base font-semibold text-white">Export to CSV</Text>
+                    <Text className="text-xs text-green-100">Download student data as CSV file</Text>
+                  </View>
                 </View>
                 {students.length > 0 && (
                   <Text className="text-sm font-bold text-white">{students.length} students</Text>
@@ -328,7 +380,10 @@ export const SettingsScreen: React.FC = () => {
                 className={`${isImporting ? 'opacity-50' : ''} bg-blue-500 py-4 px-4 rounded-xl flex-row items-center mb-3`}
               >
                 <Upload size={20} color="#ffffff" />
-                <Text className="ml-3 text-base font-semibold text-white">Import Data</Text>
+                <View className="ml-3">
+                  <Text className="text-base font-semibold text-white">Import from CSV</Text>
+                  <Text className="text-xs text-blue-100">Upload CSV file to add students</Text>
+                </View>
               </TouchableOpacity>
 
               {/* Generate Sample Data Button */}
@@ -418,7 +473,7 @@ export const SettingsScreen: React.FC = () => {
           </View>
           <View className="bg-blue-50 p-3 rounded-lg border border-blue-200 mb-2">
             <Text className="text-blue-900 text-sm text-center font-semibold">
-              💾 Backup will be automatically exported before deletion
+              💾 CSV backup will be automatically exported before deletion
             </Text>
           </View>
           <View className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">

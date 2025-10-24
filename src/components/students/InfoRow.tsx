@@ -9,9 +9,9 @@ interface InfoRowProps {
 
 export const InfoRow: React.FC<InfoRowProps> = ({ label, value, fullWidth = false }) => {
   return (
-    <View className={`${fullWidth ? 'mb-4' : 'mb-3'}`}>
-      <Text className="text-gray-600 text-sm font-medium mb-1">{label}</Text>
-      <Text className="text-gray-900 text-base">
+    <View className={`${fullWidth ? 'mb-2.5' : 'mb-2'}`}>
+      <Text className="text-gray-500 text-xs font-semibold mb-0.5 uppercase tracking-wide">{label}</Text>
+      <Text className="text-gray-900 text-base font-medium">
         {value || 'Not provided'}
       </Text>
     </View>
