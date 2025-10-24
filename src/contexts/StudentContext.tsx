@@ -6,9 +6,15 @@ import {
   StudentFilters,
   StudentSortOptions,
 } from '../types/student';
-import { loadStudents, saveStudents, clearAllStudents } from '../utils/storage';
-import { generateId, calculateAge, matchesSearch } from '../utils/helpers';
+import { calculateAge, matchesSearch } from '../utils/helpers';
 import { useTeacher } from './TeacherContext';
+import { useAuth } from './AuthContext';
+import {
+  addStudent as addStudentToFirestore,
+  updateStudent as updateStudentInFirestore,
+  deleteStudent as deleteStudentFromFirestore,
+  subscribeToStudents,
+} from '../services/firestore';
 
 interface StudentContextType {
   students: Student[];
@@ -46,6 +52,7 @@ interface StudentProviderProps {
 
 export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) => {
   const { currentSession } = useTeacher();
+  const { firebaseUser } = useAuth();
   const [students, setStudents] = useState<Student[]>([]);
   const [filteredStudents, setFilteredStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -56,64 +63,80 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
     order: 'asc',
   });
 
-  // Load students on mount from local storage
+  // Subscribe to Firestore real-time updates when user is authenticated
   useEffect(() => {
-    loadStudentsFromStorage();
-  }, []);
+    if (firebaseUser?.uid) {
+      setLoading(true);
+      console.log('🔥 Subscribing to Firestore for teacherId:', firebaseUser.uid);
+
+      const unsubscribe = subscribeToStudents(
+        firebaseUser.uid,
+        (firestoreStudents) => {
+          console.log('🔥 Received students from Firestore:', firestoreStudents.length);
+          setStudents(firestoreStudents);
+          setLoading(false);
+          setError(null);
+        }
+      );
+
+      return () => {
+        console.log('🔥 Unsubscribing from Firestore');
+        unsubscribe();
+      };
+    } else {
+      // No Firebase user, reset students
+      console.log('❌ No Firebase user, clearing students');
+      setStudents([]);
+      setLoading(false);
+    }
+  }, [firebaseUser?.uid]);
 
   // Apply filters and sorting whenever students, filters, sortOptions, or teacher session changes
   useEffect(() => {
     applyFiltersAndSort();
   }, [students, filters, sortOptions, currentSession]);
 
-  const loadStudentsFromStorage = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const loadedStudents = await loadStudents();
-      setStudents(loadedStudents);
-    } catch (err) {
-      setError('Failed to load students');
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const saveStudentsToStorage = async (updatedStudents: Student[]) => {
-    try {
-      await saveStudents(updatedStudents);
-      setStudents(updatedStudents);
-    } catch (err) {
-      setError('Failed to save students');
-      throw err;
-    }
-  };
-
   const addStudent = async (input: CreateStudentInput): Promise<Student> => {
     try {
+      if (!firebaseUser?.uid) {
+        throw new Error('You must be signed in with Google to add students');
+      }
+
+      console.log('🔥 Adding student to Firestore for teacher:', firebaseUser.uid);
+
+      // Add to Firestore (returns the generated ID)
+      const studentId = await addStudentToFirestore(firebaseUser.uid, {
+        ...input,
+        age: calculateAge(input.birthDate),
+      });
+
+      console.log('✅ Student added to Firestore with ID:', studentId);
+
+      // Create the full student object to return
       const newStudent: Student = {
         ...input,
-        id: generateId(),
-        teacherId: 'local-teacher', // Dummy ID for local storage
+        id: studentId,
+        teacherId: firebaseUser.uid,
         age: calculateAge(input.birthDate),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
 
-      const updatedStudents = [...students, newStudent];
-      await saveStudentsToStorage(updatedStudents);
       return newStudent;
-    } catch (err) {
-      setError('Failed to add student');
+    } catch (err: any) {
+      console.error('❌ Error adding student:', err);
+      setError(err.message || 'Failed to add student');
       throw err;
     }
   };
 
   const updateStudent = async (input: UpdateStudentInput): Promise<Student> => {
     try {
-      console.log('=== UPDATE STUDENT DEBUG ===');
-      console.log('Update input:', input);
+      if (!firebaseUser?.uid) {
+        throw new Error('You must be signed in with Google to update students');
+      }
+
+      console.log('🔥 Updating student in Firestore:', input.id);
 
       const existingStudent = students.find((s) => s.id === input.id);
       if (!existingStudent) {
@@ -121,43 +144,46 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
         throw new Error('Student not found');
       }
 
-      console.log('Existing student:', existingStudent);
-
       // Recalculate age if birthDate is updated
       const age = input.birthDate
         ? calculateAge(input.birthDate)
         : existingStudent.age;
 
-      const updatedStudent: Student = {
-        ...existingStudent,
+      const updates = {
         ...input,
         age,
+      };
+
+      // Update in Firestore
+      await updateStudentInFirestore(input.id, updates);
+      console.log('✅ Student updated in Firestore');
+
+      const updatedStudent: Student = {
+        ...existingStudent,
+        ...updates,
         updatedAt: new Date().toISOString(),
       };
 
-      console.log('Updated student:', updatedStudent);
-
-      const updatedStudents = students.map((s) =>
-        s.id === input.id ? updatedStudent : s
-      );
-
-      console.log('Saving to storage...');
-      await saveStudentsToStorage(updatedStudents);
-      console.log('Successfully saved!');
       return updatedStudent;
-    } catch (err) {
-      console.error('Error updating student:', err);
-      setError('Failed to update student');
+    } catch (err: any) {
+      console.error('❌ Error updating student:', err);
+      setError(err.message || 'Failed to update student');
       throw err;
     }
   };
 
   const deleteStudent = async (id: string): Promise<void> => {
     try {
-      const updatedStudents = students.filter((s) => s.id !== id);
-      await saveStudentsToStorage(updatedStudents);
-    } catch (err) {
-      setError('Failed to delete student');
+      if (!firebaseUser?.uid) {
+        throw new Error('You must be signed in with Google to delete students');
+      }
+
+      console.log('🔥 Deleting student from Firestore:', id);
+      await deleteStudentFromFirestore(id);
+      console.log('✅ Student deleted from Firestore');
+    } catch (err: any) {
+      console.error('❌ Error deleting student:', err);
+      setError(err.message || 'Failed to delete student');
       throw err;
     }
   };
@@ -279,17 +305,29 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const clearAllData = async (): Promise<void> => {
     try {
-      await clearAllStudents();
-      setStudents([]);
-      setFilteredStudents([]);
-    } catch (err) {
-      setError('Failed to clear all data');
+      if (!firebaseUser?.uid) {
+        throw new Error('You must be signed in with Google to clear data');
+      }
+
+      console.log('🔥 Clearing all students from Firestore');
+
+      // Delete all students one by one
+      const deletePromises = students.map((student) =>
+        deleteStudentFromFirestore(student.id)
+      );
+
+      await Promise.all(deletePromises);
+      console.log('✅ All students cleared from Firestore');
+    } catch (err: any) {
+      console.error('❌ Error clearing students:', err);
+      setError(err.message || 'Failed to clear all data');
       throw err;
     }
   };
 
   const refreshStudents = async (): Promise<void> => {
-    await loadStudentsFromStorage();
+    // No need to manually refresh - Firestore real-time listener handles this
+    console.log('ℹ️ Students auto-refresh via Firestore real-time sync');
   };
 
   const getTotalStudents = (): number => {

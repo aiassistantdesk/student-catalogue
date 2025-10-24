@@ -13,7 +13,7 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export const CreateTeacherScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
-  const { email, isProfileComplete, checkProfileCompletion } = useAuth();
+  const { email, isProfileComplete, checkProfileCompletion, firebaseUser } = useAuth();
   const { saveTeacher } = useTeacher();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -61,10 +61,17 @@ export const CreateTeacherScreen: React.FC = () => {
       return;
     }
 
+    if (!firebaseUser?.uid) {
+      toast.error('Authentication Error', 'Please sign in with Google to create a profile');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
+      console.log('🔥 Creating teacher profile with Firebase User ID:', firebaseUser.uid);
+
       const newTeacher = {
-        id: `teacher_${Date.now()}`, // Generate unique ID
+        id: firebaseUser.uid, // Use Firebase User ID for cloud sync
         ...data,
         email, // Pre-fill from login
         createdAt: new Date().toISOString(),
@@ -75,6 +82,7 @@ export const CreateTeacherScreen: React.FC = () => {
       await checkProfileCompletion(); // Update profile completion status
 
       toast.success('Profile Created!', 'Welcome to Classroom Manager');
+      console.log('✅ Teacher profile created successfully');
 
       // Navigate to students page after a short delay
       setTimeout(() => {
@@ -84,8 +92,8 @@ export const CreateTeacherScreen: React.FC = () => {
         });
       }, 500);
     } catch (error: any) {
-      console.error('Error creating teacher:', error);
-      toast.error('Profile Creation Failed', 'Please try again');
+      console.error('❌ Error creating teacher:', error);
+      toast.error('Profile Creation Failed', error.message || 'Please try again');
     } finally {
       setIsSubmitting(false);
     }
