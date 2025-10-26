@@ -11,7 +11,7 @@ const teacherSchema = z.object({
   subject: z.string().min(2, 'Subject must be at least 2 characters'),
   schoolName: z.string().min(3, 'School name must be at least 3 characters'),
   classStandard: z.string().min(1, 'Class is required'),
-  division: z.string().optional().or(z.literal('')), // Allow empty string
+  division: z.string().default(''), // Division is optional - default to empty string
   academicYear: z.string().min(1, 'Academic year is required'),
 });
 
@@ -36,6 +36,7 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
       ...defaultValues,
       email: initialEmail || defaultValues?.email || '',
       academicYear: defaultValues?.academicYear || '2024-2025',
+      division: defaultValues?.division || '', // Default to empty string
     },
   });
 
