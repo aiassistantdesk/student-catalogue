@@ -34,11 +34,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [error, setError] = useState<string | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
 
-  // Check for existing session on mount
-  useEffect(() => {
-    checkSession();
-  }, []);
-
   // Subscribe to Firebase Auth state changes
   useEffect(() => {
     const unsubscribe = subscribeToAuthState(async (user) => {
@@ -52,6 +47,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       } else {
         setProfileComplete(false);
       }
+      // Set loading to false after first auth check completes
+      setIsLoading(false);
     });
 
     return () => unsubscribe();
@@ -67,18 +64,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } catch (err) {
       console.error('❌ Error checking Firestore profile:', err);
       setProfileComplete(false);
-    }
-  };
-
-  const checkSession = async () => {
-    try {
-      setIsLoading(true);
-      // Don't check local storage for profile completion anymore
-      // Firebase auth state listener will handle this
-    } catch (err) {
-      console.error('Error checking session:', err);
-    } finally {
-      setIsLoading(false);
     }
   };
 
