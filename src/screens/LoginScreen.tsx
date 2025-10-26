@@ -13,6 +13,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { RootStackParamList } from '../navigation/types';
 import { BookOpen, AlertCircle } from 'lucide-react-native';
 import { toast } from '../components/ui/Toast';
+import { GoogleIcon } from '../components/icons/GoogleIcon';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -141,21 +142,26 @@ export const LoginScreen: React.FC = () => {
             <TouchableOpacity
               onPress={handleGoogleSignIn}
               disabled={googleLoading}
-              className={`bg-blue-600 rounded-xl py-5 px-4 flex-row items-center justify-center shadow-lg ${
+              className={`bg-white rounded-full py-3.5 px-6 flex-row items-center justify-center shadow-md border-2 border-gray-300 ${
                 googleLoading ? 'opacity-50' : ''
               }`}
-              activeOpacity={0.7}
+              activeOpacity={0.8}
+              style={{
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 4,
+                elevation: 3,
+              }}
             >
               {googleLoading ? (
-                <Text className="text-white font-semibold text-lg">
+                <Text className="text-gray-700 font-medium text-base">
                   Signing in...
                 </Text>
               ) : (
                 <>
-                  <View className="mr-3">
-                    <Text style={{ fontSize: 24 }}>🔐</Text>
-                  </View>
-                  <Text className="text-white font-semibold text-lg">
+                  <GoogleIcon size={20} />
+                  <Text className="text-gray-700 font-medium text-base ml-3">
                     Sign in with Google
                   </Text>
                 </>
