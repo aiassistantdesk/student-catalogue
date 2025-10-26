@@ -1,81 +1,32 @@
 /**
- * Cloud Functions for Classroom Dashboard
+ * Import function triggers from their respective submodules:
  *
- * This file contains Firebase Cloud Functions that run automatically
- * in response to events in Firebase services.
+ * import {onCall} from "firebase-functions/v2/https";
+ * import {onDocumentWritten} from "firebase-functions/v2/firestore";
+ *
+ * See a full list of supported triggers at https://firebase.google.com/docs/functions
  */
 
-import * as functions from "firebase-functions/v1";
+import {setGlobalOptions} from "firebase-functions";
+import {onRequest} from "firebase-functions/https";
 import * as logger from "firebase-functions/logger";
-import * as admin from "firebase-admin";
 
-// Initialize Firebase Admin SDK
-admin.initializeApp();
+// Start writing functions
+// https://firebase.google.com/docs/functions/typescript
 
-/**
- * Cloud Function that automatically deletes all user data from Firestore
- * when a user is deleted from Firebase Authentication.
- *
- * This function is triggered automatically when a user account is deleted
- * from the Firebase Console or via the Firebase Admin SDK.
- *
- * It deletes:
- * 1. All student documents associated with that teacher (students collection)
- * 2. The teacher profile document (teachers/{userId})
- */
-export const deleteUserData = functions.auth.user().onDelete(async (user) => {
-  const userId = user.uid;
-  const userEmail = user.email || "unknown";
+// For cost control, you can set the maximum number of containers that can be
+// running at the same time. This helps mitigate the impact of unexpected
+// traffic spikes by instead downgrading performance. This limit is a
+// per-function limit. You can override the limit for each function using the
+// `maxInstances` option in the function's options, e.g.
+// `onRequest({ maxInstances: 5 }, (req, res) => { ... })`.
+// NOTE: setGlobalOptions does not apply to functions using the v1 API. V1
+// functions should each use functions.runWith({ maxInstances: 10 }) instead.
+// In the v1 API, each function can only serve one request per container, so
+// this will be the maximum concurrent request count.
+setGlobalOptions({ maxInstances: 10 });
 
-  logger.info(`Starting deletion of data for user ${userId} (${userEmail})`);
-
-  try {
-    const db = admin.firestore();
-    const batch = db.batch();
-    let deletionCount = 0;
-
-    // 1. Delete all students associated with this teacher
-    logger.info(`Searching for students with teacherId: ${userId}`);
-    const studentsSnapshot = await db
-      .collection("students")
-      .where("teacherId", "==", userId)
-      .get();
-
-    logger.info(`Found ${studentsSnapshot.size} students to delete`);
-
-    studentsSnapshot.forEach((doc) => {
-      batch.delete(doc.ref);
-      deletionCount++;
-      logger.info(`Queued deletion of student: ${doc.id}`);
-    });
-
-    // 2. Delete the teacher profile
-    const teacherRef = db.collection("teachers").doc(userId);
-    const teacherDoc = await teacherRef.get();
-
-    if (teacherDoc.exists) {
-      batch.delete(teacherRef);
-      deletionCount++;
-      logger.info(`Queued deletion of teacher profile: ${userId}`);
-    } else {
-      logger.warn(`Teacher profile not found for user: ${userId}`);
-    }
-
-    // Commit all deletions in a batch
-    if (deletionCount > 0) {
-      await batch.commit();
-      logger.info(
-        `Successfully deleted ${deletionCount} documents for user ${userId} (${userEmail})`
-      );
-    } else {
-      logger.info(`No documents found to delete for user ${userId}`);
-    }
-  } catch (error) {
-    logger.error(
-      `Error deleting data for user ${userId}:`,
-      error
-    );
-    // Don't throw error - allow user deletion to proceed even if data cleanup fails
-    logger.warn(`User deletion will proceed despite data cleanup error`);
-  }
-});
+// export const helloWorld = onRequest((request, response) => {
+//   logger.info("Hello logs!", {structuredData: true});
+//   response.send("Hello from Firebase!");
+// });
