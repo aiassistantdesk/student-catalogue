@@ -34,9 +34,9 @@ export const studentSchema = z.object({
       message: 'Aadhaar number must be 12 digits',
     }),
 
-  // Physical Attributes
-  studentWeight: z.string().min(1, 'Weight is required'),
-  studentHeight: z.string().min(1, 'Height is required'),
+  // Physical Attributes (Optional)
+  studentWeight: z.string().optional().or(z.literal('')),
+  studentHeight: z.string().optional().or(z.literal('')),
 
   // Personal Information
   gender: z.enum(['male', 'female', 'other'], {
@@ -64,15 +64,17 @@ export const studentSchema = z.object({
     }),
 
   // Cultural Information
-  motherTongue: z.string().min(1, 'Mother tongue is required'),
+  motherTongue: z.enum(['Hindi', 'Marathi'], {
+    required_error: 'Mother tongue is required',
+  }),
   religion: z.string().min(1, 'Religion is required'),
-  caste: z.string().min(1, 'Caste is required'),
+  caste: z.string().optional().or(z.literal('')), // Optional
   casteCategory: z.enum(['General', 'OBC', 'SC', 'ST', 'EWS', 'Other'], {
     required_error: 'Caste category is required',
   }),
 
-  // Address
-  fullAddress: z.string().min(5, 'Address must be at least 5 characters'),
+  // Address (Optional)
+  fullAddress: z.string().optional().or(z.literal('')),
 
   // Financial
   studentBankAccountNo: z.string().optional().or(z.literal('')),

@@ -4,6 +4,8 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Input } from '../ui/Input';
+import { Select, SelectOption } from '../ui/Select';
+import { calculateCurrentAcademicYear, getAcademicYearOptions } from '../../utils/academicYear';
 
 const teacherSchema = z.object({
   name: z.string().min(3, 'Full name must be at least 3 characters'),
@@ -35,10 +37,22 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
     defaultValues: {
       ...defaultValues,
       email: initialEmail || defaultValues?.email || '',
-      academicYear: defaultValues?.academicYear || '2024-2025',
+      academicYear: defaultValues?.academicYear || calculateCurrentAcademicYear(),
       division: defaultValues?.division || '', // Default to empty string
     },
   });
+
+  const divisionOptions: SelectOption[] = [
+    { label: 'A', value: 'A' },
+    { label: 'B', value: 'B' },
+    { label: 'C', value: 'C' },
+    { label: 'D', value: 'D' },
+  ];
+
+  const academicYearOptions: SelectOption[] = getAcademicYearOptions().map(year => ({
+    label: year,
+    value: year
+  }));
 
   return (
     <View className="p-6 bg-white rounded-2xl border border-gray-200">
@@ -126,13 +140,12 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
           <Controller
             control={control}
             name="division"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <Input
+            render={({ field: { onChange, value } }) => (
+              <Select
                 label="Division (Optional)"
-                placeholder="e.g., A"
                 value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
+                options={divisionOptions}
+                onChange={onChange}
                 error={errors.division?.message}
               />
             )}
@@ -143,14 +156,14 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
       <Controller
         control={control}
         name="academicYear"
-        render={({ field: { onChange, onBlur, value } }) => (
-          <Input
+        render={({ field: { onChange, value } }) => (
+          <Select
             label="Academic Year"
-            placeholder="e.g., 2024-2025"
             value={value}
-            onChangeText={onChange}
-            onBlur={onBlur}
+            options={academicYearOptions}
+            onChange={onChange}
             error={errors.academicYear?.message}
+            required
           />
         )}
       />

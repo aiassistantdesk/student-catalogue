@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as ImagePicker from 'expo-image-picker';
-import { Input, Select, SelectOption, Button, Avatar } from '../ui';
+import { Input, Select, SelectOption, Button } from '../ui';
 import { toast } from '../ui/Toast';
 import { studentSchema, StudentFormData } from '../../utils/validation';
 import { Student, CreateStudentInput } from '../../types/student';
 import { calculateAge } from '../../utils/helpers';
 import { useTeacher } from '../../contexts/TeacherContext';
-import { Camera, User, School, FileText, Heart, Ruler, Users, MapPin, Wallet, StickyNote } from 'lucide-react-native';
+import { User, School, FileText, Heart, Ruler, Users, MapPin, Wallet } from 'lucide-react-native';
 import { shadows } from '../../theme/shadows';
+import { getDayOptions, getMonthOptions, getYearOptions, formatDateToISO, parseISODate } from '../../utils/dateHelpers';
 
 interface StudentFormProps {
   mode: 'add' | 'edit';
@@ -27,7 +27,11 @@ export const StudentForm: React.FC<StudentFormProps> = ({
 }) => {
   const { currentSession } = useTeacher();
   const [loading, setLoading] = useState(false);
-  const [photoUri, setPhotoUri] = useState<string | undefined>(initialData?.photoUrl);
+
+  // Date state for birth date dropdowns
+  const [birthDay, setBirthDay] = useState<string>('');
+  const [birthMonth, setBirthMonth] = useState<string>('');
+  const [birthYear, setBirthYear] = useState<string>('');
 
   const {
     control,
@@ -74,51 +78,31 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         },
   });
 
-  // Watch birth date to auto-calculate age
-  const birthDate = watch('birthDate');
+  // Watch student full name for auto-fill register name
+  const studentFullName = watch('studentFullName');
 
+  // Auto-fill register name from full name
   useEffect(() => {
-    if (birthDate) {
-      try {
-        const age = calculateAge(birthDate);
-        // Age will be calculated on submit
-      } catch (error) {
-        // Invalid date
-      }
+    if (studentFullName && mode === 'add' && !watch('registerName')) {
+      setValue('registerName', studentFullName);
     }
-  }, [birthDate]);
+  }, [studentFullName, mode, setValue, watch]);
 
-  const pickImage = async () => {
-    if (Platform.OS === 'web') {
-      toast.info('Not Available', 'Image upload is available on mobile devices');
-      return;
+  // Initialize date dropdowns from initialData
+  useEffect(() => {
+    if (initialData?.birthDate) {
+      const { day, month, year } = parseISODate(initialData.birthDate);
+      setBirthDay(day);
+      setBirthMonth(month);
+      setBirthYear(year);
     }
-
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      toast.error('Permission Required', 'Please grant camera roll permission');
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
-
-    if (!result.canceled && result.assets[0]) {
-      setPhotoUri(result.assets[0].uri);
-      setValue('photoUrl', result.assets[0].uri);
-    }
-  };
+  }, [initialData]);
 
   const onFormSubmit = async (data: StudentFormData) => {
     setLoading(true);
     try {
       const submitData: CreateStudentInput = {
         ...data,
-        photoUrl: photoUri,
         studentBankAccountNo: data.studentBankAccountNo || '',
       };
       await onSubmit(submitData);
@@ -164,6 +148,18 @@ export const StudentForm: React.FC<StudentFormProps> = ({
     { label: 'Other', value: 'Other' },
   ];
 
+  const motherTongueOptions: SelectOption[] = [
+    { label: 'Marathi', value: 'Marathi' },
+    { label: 'Hindi', value: 'Hindi' },
+  ];
+
+  const divisionOptions: SelectOption[] = [
+    { label: 'A', value: 'A' },
+    { label: 'B', value: 'B' },
+    { label: 'C', value: 'C' },
+    { label: 'D', value: 'D' },
+  ];
+
   // Generate academic year options (current year - 2 to current year + 3)
   const currentYear = new Date().getFullYear();
   const academicYearOptions: SelectOption[] = [];
@@ -187,21 +183,6 @@ export const StudentForm: React.FC<StudentFormProps> = ({
 
   return (
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-      {/* Photo Section */}
-      <View className="items-center mb-6">
-        <TouchableOpacity onPress={pickImage} className="relative">
-          <Avatar
-            name={watch('studentFullName') || 'Student'}
-            photoUrl={photoUri}
-            size="xl"
-          />
-          <View className="absolute bottom-0 right-0 bg-blue-600 rounded-full p-2">
-            <Camera size={20} color="#ffffff" />
-          </View>
-        </TouchableOpacity>
-        <Text className="text-gray-600 text-sm mt-2">Tap to change photo</Text>
-      </View>
-
       {/* Section 1: Basic Information */}
       <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
         <SectionHeader icon={User} title="Basic Information" color="bg-blue-500" />
@@ -279,14 +260,13 @@ export const StudentForm: React.FC<StudentFormProps> = ({
             control={control}
             name="division"
             render={({ field: { onChange, value } }) => (
-              <Input
+              <Select
                 label="Division"
                 value={value}
-                onChangeText={onChange}
+                options={divisionOptions}
+                onChange={onChange}
                 error={errors.division?.message}
                 required
-                placeholder="e.g., A"
-                editable={mode === 'add'}
               />
             )}
           />
@@ -396,21 +376,62 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         )}
       />
 
-      <Controller
-        control={control}
-        name="birthDate"
-        render={({ field: { onChange, value } }) => (
-          <Input
-            label="Birth Date"
-            value={value}
-            onChangeText={onChange}
-            error={errors.birthDate?.message}
-            required
-            placeholder="YYYY-MM-DD"
-            helperText="Format: YYYY-MM-DD (e.g., 2010-05-15)"
-          />
-        )}
-      />
+      <View className="mb-4">
+        <Text className="text-sm font-medium text-gray-700 mb-2">
+          Birth Date (DD-MM-YYYY) <Text className="text-red-500">*</Text>
+        </Text>
+        <View className="flex-row space-x-2">
+          <View className="flex-1">
+            <Select
+              label="Day"
+              value={birthDay}
+              options={getDayOptions(birthMonth, birthYear).map(d => ({
+                label: d.toString(),
+                value: d.toString()
+              }))}
+              onChange={(value) => {
+                setBirthDay(value);
+                if (value && birthMonth && birthYear) {
+                  setValue('birthDate', formatDateToISO(value, birthMonth, birthYear));
+                }
+              }}
+              error={errors.birthDate?.message}
+              required
+            />
+          </View>
+          <View className="flex-1">
+            <Select
+              label="Month"
+              value={birthMonth}
+              options={getMonthOptions()}
+              onChange={(value) => {
+                setBirthMonth(value);
+                if (birthDay && value && birthYear) {
+                  setValue('birthDate', formatDateToISO(birthDay, value, birthYear));
+                }
+              }}
+              required
+            />
+          </View>
+          <View className="flex-1">
+            <Select
+              label="Year"
+              value={birthYear}
+              options={getYearOptions().map(y => ({
+                label: y.toString(),
+                value: y.toString()
+              }))}
+              onChange={(value) => {
+                setBirthYear(value);
+                if (birthDay && birthMonth && value) {
+                  setValue('birthDate', formatDateToISO(birthDay, birthMonth, value));
+                }
+              }}
+              required
+            />
+          </View>
+        </View>
+      </View>
 
       <Controller
         control={control}
@@ -431,13 +452,13 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         control={control}
         name="motherTongue"
         render={({ field: { onChange, value } }) => (
-          <Input
+          <Select
             label="Mother Tongue"
-            value={value}
-            onChangeText={onChange}
+            value={value || 'Marathi'}
+            options={motherTongueOptions}
+            onChange={onChange}
             error={errors.motherTongue?.message}
             required
-            placeholder="Enter mother tongue"
           />
         )}
       />
@@ -462,11 +483,10 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         name="caste"
         render={({ field: { onChange, value } }) => (
           <Input
-            label="Caste"
+            label="Caste (Optional)"
             value={value}
             onChangeText={onChange}
             error={errors.caste?.message}
-            required
             placeholder="Enter caste"
           />
         )}
@@ -500,11 +520,10 @@ export const StudentForm: React.FC<StudentFormProps> = ({
             name="studentHeight"
             render={({ field: { onChange, value } }) => (
               <Input
-                label="Height (cm)"
+                label="Height (cm) (Optional)"
                 value={value}
                 onChangeText={onChange}
                 error={errors.studentHeight?.message}
-                required
                 placeholder="e.g., 150"
                 keyboardType="decimal-pad"
               />
@@ -517,11 +536,10 @@ export const StudentForm: React.FC<StudentFormProps> = ({
             name="studentWeight"
             render={({ field: { onChange, value } }) => (
               <Input
-                label="Weight (kg)"
+                label="Weight (kg) (Optional)"
                 value={value}
                 onChangeText={onChange}
                 error={errors.studentWeight?.message}
-                required
                 placeholder="e.g., 45"
                 keyboardType="decimal-pad"
               />
@@ -611,11 +629,10 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         name="fullAddress"
         render={({ field: { onChange, value } }) => (
           <Input
-            label="Full Address"
+            label="Full Address (Optional)"
             value={value}
             onChangeText={onChange}
             error={errors.fullAddress?.message}
-            required
             placeholder="Enter complete address"
             multiline
             numberOfLines={3}
@@ -644,27 +661,6 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         )}
       />
 
-      </View>
-
-      {/* Section 9: Additional Notes */}
-      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
-        <SectionHeader icon={StickyNote} title="Additional Notes" color="bg-amber-500" />
-
-      <Controller
-        control={control}
-        name="notes"
-        render={({ field: { onChange, value } }) => (
-          <Input
-            label="Notes"
-            value={value}
-            onChangeText={onChange}
-            error={errors.notes?.message}
-            placeholder="Any additional notes (optional)"
-            multiline
-            numberOfLines={4}
-          />
-        )}
-      />
       </View>
 
       {/* Action Buttons */}

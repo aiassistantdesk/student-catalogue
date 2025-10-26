@@ -317,7 +317,6 @@ export const StudentsScreen: React.FC = () => {
                       availableClasses={availableClasses}
                       availableDivisions={availableDivisions}
                       defaultClass={currentSession?.teacher.classStandard}
-                      defaultDivision={currentSession?.teacher.division}
                     />
                   </View>
                   <View className="mr-3 flex-1">
@@ -361,10 +360,8 @@ export const StudentsScreen: React.FC = () => {
                     onFilterChange={handleFilterChange}
                     availableClasses={availableClasses}
                     availableDivisions={availableDivisions}
-                    defaultClass={currentSession?.teacher.classStandard}
-                    defaultDivision={currentSession?.teacher.division}
-                  />
-                </View>
+                                          defaultClass={currentSession?.teacher.classStandard}
+                                        />                </View>
                 <View className="mr-3">
                   <SortControls
                     onSortChange={handleSortChange}
