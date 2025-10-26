@@ -139,21 +139,24 @@ export const LoginScreen: React.FC = () => {
             )}
 
             {/* Google Sign-In Button */}
-            <TouchableOpacity
-              onPress={handleGoogleSignIn}
-              disabled={googleLoading}
-              className={`bg-white rounded-full py-3.5 px-6 flex-row items-center justify-center shadow-md border-2 border-gray-300 ${
-                googleLoading ? 'opacity-50' : ''
-              }`}
-              activeOpacity={0.8}
-              style={{
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.1,
-                shadowRadius: 4,
-                elevation: 3,
-              }}
-            >
+            <View className="items-center">
+              <TouchableOpacity
+                onPress={handleGoogleSignIn}
+                disabled={googleLoading}
+                className={`bg-white rounded-full py-3.5 px-6 flex-row items-center justify-center shadow-md border-2 border-gray-300 ${
+                  googleLoading ? 'opacity-50' : ''
+                }`}
+                activeOpacity={0.8}
+                style={{
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.1,
+                  shadowRadius: 4,
+                  elevation: 3,
+                  maxWidth: 400,
+                  width: '100%',
+                }}
+              >
               {googleLoading ? (
                 <Text className="text-gray-700 font-medium text-base">
                   Signing in...
@@ -166,7 +169,8 @@ export const LoginScreen: React.FC = () => {
                   </Text>
                 </>
               )}
-            </TouchableOpacity>
+              </TouchableOpacity>
+            </View>
           </View>
         </Animated.View>
       </Animated.View>
