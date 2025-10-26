@@ -157,11 +157,17 @@ export const SettingsScreen: React.FC = () => {
                 const csvContent = event.target?.result as string;
                 const importedStudents = importStudentsFromCSV(csvContent, currentSession.teacher.id);
 
-                // Batch save all imported students at once
-                const allStudents = [...students, ...importedStudents];
-                await saveStudents(allStudents);
+                console.log('🔥 Importing', importedStudents.length, 'students to Firestore');
 
-                await refreshStudents();
+                // Import students to Firestore one by one
+                for (const student of importedStudents) {
+                  try {
+                    await addStudent(student);
+                  } catch (err) {
+                    console.error('❌ Failed to import student:', student.studentFullName, err);
+                  }
+                }
+
                 toast.success('Import Successful', `Imported ${importedStudents.length} students from CSV`);
               } catch (error) {
                 toast.error('Import Failed', 'Failed to parse CSV: ' + (error as Error).message);
@@ -199,11 +205,17 @@ export const SettingsScreen: React.FC = () => {
         const content = await FileSystem.readAsStringAsync(fileUri);
         const importedStudents = importStudentsFromCSV(content, currentSession.teacher.id);
 
-        // Batch save all imported students at once
-        const allStudents = [...students, ...importedStudents];
-        await saveStudents(allStudents);
+        console.log('🔥 Importing', importedStudents.length, 'students to Firestore');
 
-        await refreshStudents();
+        // Import students to Firestore one by one
+        for (const student of importedStudents) {
+          try {
+            await addStudent(student);
+          } catch (err) {
+            console.error('❌ Failed to import student:', student.studentFullName, err);
+          }
+        }
+
         toast.success('Import Successful', `Imported ${importedStudents.length} students from CSV`);
         setIsImporting(false);
       }
