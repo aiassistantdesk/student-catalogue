@@ -61,15 +61,15 @@ export const StudentProfile: React.FC<StudentProfileProps> = ({ student }) => {
             {/* Quick Info Badges below name */}
             <View className="flex-row flex-wrap justify-center mt-3" style={{ gap: 8 }}>
               <View className="bg-white/20 px-3 py-1.5 rounded-full border border-white/30">
-                <Text className="text-white text-sm font-semibold capitalize">{student.gender}</Text>
+                <Text className={`text-white font-semibold capitalize ${isSmallDevice ? 'text-base' : 'text-sm'}`}>{student.gender}</Text>
               </View>
               <View className="bg-white/20 px-3 py-1.5 rounded-full border border-white/30 flex-row items-center">
                 <Calendar size={14} color="#ffffff" />
-                <Text className="text-white text-sm font-semibold ml-1.5">Age: {student.age}</Text>
+                <Text className={`text-white font-semibold ml-1.5 ${isSmallDevice ? 'text-base' : 'text-sm'}`}>Age: {student.age}</Text>
               </View>
               <View className="bg-white/20 px-3 py-1.5 rounded-full border border-white/30 flex-row items-center">
                 <Activity size={14} color="#ffffff" />
-                <Text className="text-white text-sm font-semibold ml-1.5">{student.bloodGroup}</Text>
+                <Text className={`text-white font-semibold ml-1.5 ${isSmallDevice ? 'text-base' : 'text-sm'}`}>{student.bloodGroup}</Text>
               </View>
             </View>
           </View>
@@ -81,14 +81,14 @@ export const StudentProfile: React.FC<StudentProfileProps> = ({ student }) => {
           <View className="flex-row mb-2" style={{ gap: 8 }}>
             {/* Roll Number Card */}
             <View className="flex-1 bg-white rounded-xl p-3 border border-blue-100" style={shadows.sm}>
-              <Text className="text-xs font-semibold text-blue-600 uppercase mb-1">Roll No</Text>
-              <Text className="text-xl font-bold text-gray-900">{student.rollNo}</Text>
+              <Text className={`font-semibold text-blue-600 uppercase mb-1 ${isSmallDevice ? 'text-base' : 'text-xs'}`}>Roll No</Text>
+              <Text className={`font-bold text-gray-900 ${isSmallDevice ? 'text-base' : 'text-xl'}`}>{student.rollNo}</Text>
             </View>
 
             {/* Class Card */}
             <View className="flex-1 bg-white rounded-xl p-3 border border-blue-100" style={shadows.sm}>
-              <Text className="text-xs font-semibold text-blue-600 uppercase mb-1">Class</Text>
-              <Text className="text-xl font-bold text-gray-900">
+              <Text className={`font-semibold text-blue-600 uppercase mb-1 ${isSmallDevice ? 'text-base' : 'text-xs'}`}>Class</Text>
+              <Text className={`font-bold text-gray-900 ${isSmallDevice ? 'text-base' : 'text-xl'}`}>
                 {student.classStandard}-{student.division}
               </Text>
             </View>
@@ -98,16 +98,16 @@ export const StudentProfile: React.FC<StudentProfileProps> = ({ student }) => {
           <View className="flex-row mb-4" style={{ gap: 8 }}>
             {/* PEN Number Card */}
             <View className="flex-1 bg-white rounded-xl p-3 border border-blue-100" style={shadows.sm}>
-              <Text className="text-xs font-semibold text-blue-600 uppercase mb-1">PEN No</Text>
-              <Text className="text-xl font-bold text-gray-900" numberOfLines={1}>
+              <Text className={`font-semibold text-blue-600 uppercase mb-1 ${isSmallDevice ? 'text-base' : 'text-xs'}`}>PEN No</Text>
+              <Text className={`font-bold text-gray-900 ${isSmallDevice ? 'text-base' : 'text-xl'}`} numberOfLines={1}>
                 {student.penNo || 'N/A'}
               </Text>
             </View>
 
             {/* Aadhaar Card */}
             <View className="flex-1 bg-white rounded-xl p-3 border border-blue-100" style={shadows.sm}>
-              <Text className="text-xs font-semibold text-blue-600 uppercase mb-1">Aadhaar</Text>
-              <Text className="text-xl font-bold text-gray-900" numberOfLines={1}>
+              <Text className={`font-semibold text-blue-600 uppercase mb-1 ${isSmallDevice ? 'text-base' : 'text-xs'}`}>Aadhaar</Text>
+              <Text className={`font-bold text-gray-900 ${isSmallDevice ? 'text-base' : 'text-xl'}`} numberOfLines={1}>
                 {formatAadhaar(student.aadhaarNo) || 'N/A'}
               </Text>
             </View>
