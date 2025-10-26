@@ -5,10 +5,10 @@ import {
   clearAuthSession,
   verifyCredentials,
   createUserAccount,
-  isProfileComplete,
   AuthSession,
 } from '../utils/storage';
 import { signInWithGoogle, signOutUser, subscribeToAuthState } from '../services/auth';
+import { getTeacherProfile } from '../services/firestore';
 import type { User } from 'firebase/auth';
 
 interface AuthContextType {
@@ -41,24 +41,31 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // Subscribe to Firebase Auth state changes
   useEffect(() => {
-    const unsubscribe = subscribeToAuthState((user) => {
+    const unsubscribe = subscribeToAuthState(async (user) => {
       setFirebaseUser(user);
       if (user && user.email) {
         // If Firebase user exists, sync with local state
         setEmail(user.email);
-        checkProfileCompletionForUser(user.email);
+
+        // Check if teacher profile exists in Firestore
+        await checkFirestoreProfile(user.uid);
+      } else {
+        setProfileComplete(false);
       }
     });
 
     return () => unsubscribe();
   }, []);
 
-  const checkProfileCompletionForUser = async (userEmail: string) => {
+  const checkFirestoreProfile = async (userId: string) => {
     try {
-      const complete = await isProfileComplete(userEmail);
+      console.log('🔥 Checking Firestore profile for user:', userId);
+      const teacherProfile = await getTeacherProfile(userId);
+      const complete = teacherProfile !== null;
       setProfileComplete(complete);
+      console.log('🔥 Profile complete:', complete, teacherProfile);
     } catch (err) {
-      console.error('Error checking profile completion:', err);
+      console.error('❌ Error checking Firestore profile:', err);
       setProfileComplete(false);
     }
   };
@@ -66,23 +73,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const checkSession = async () => {
     try {
       setIsLoading(true);
-      const session = await getAuthSession();
-
-      if (session && session.rememberMe) {
-        setEmail(session.email);
-        const complete = await isProfileComplete(session.email);
-        setProfileComplete(complete);
-      } else if (!firebaseUser) {
-        // Only clear email if there's no Firebase user
-        setEmail(null);
-        setProfileComplete(false);
-      }
+      // Don't check local storage for profile completion anymore
+      // Firebase auth state listener will handle this
     } catch (err) {
       console.error('Error checking session:', err);
-      if (!firebaseUser) {
-        setEmail(null);
-        setProfileComplete(false);
-      }
     } finally {
       setIsLoading(false);
     }
@@ -136,9 +130,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       await saveAuthSession(email, rememberMe);
       setEmail(email);
 
-      // Check if profile is complete
-      const complete = await isProfileComplete(email);
-      setProfileComplete(complete);
+      // Local login doesn't use Firestore, so profile won't be complete
+      setProfileComplete(false);
 
       return { success: true };
     } catch (err: any) {
@@ -164,9 +157,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setEmail(result.user.email);
         setFirebaseUser(result.user);
 
-        // Check if profile is complete
-        const complete = await isProfileComplete(result.user.email);
-        setProfileComplete(complete);
+        // Check if profile is complete in Firestore
+        await checkFirestoreProfile(result.user.uid);
 
         return { success: true };
       }
@@ -205,9 +197,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const checkProfileCompletion = async () => {
-    if (email) {
-      const complete = await isProfileComplete(email);
-      setProfileComplete(complete);
+    if (firebaseUser?.uid) {
+      await checkFirestoreProfile(firebaseUser.uid);
     }
   };
 
