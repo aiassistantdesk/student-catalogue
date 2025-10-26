@@ -167,13 +167,6 @@ export const LoginScreen: React.FC = () => {
                 </>
               )}
             </TouchableOpacity>
-
-            {/* Info */}
-            <View className="mt-6 bg-blue-50 rounded-xl p-4 border border-blue-200">
-              <Text className="text-blue-600 text-sm text-center">
-                🔒 Secure authentication with your Google account
-              </Text>
-            </View>
           </View>
         </Animated.View>
       </Animated.View>
