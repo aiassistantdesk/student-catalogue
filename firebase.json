@@ -12,7 +12,7 @@
     ],
     "rewrites": [
       {
-        "source": "**",
+        "source": "!{privacy-policy,terms-of-service}.html",
         "destination": "/index.html"
       }
     ],
@@ -36,8 +36,5 @@
         ]
       }
     ]
-  },
-  "storage": {
-    "rules": "storage.rules"
   }
 }
