@@ -3,6 +3,8 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Modal, Button } from '../ui';
 import { ArrowUpDown, Check } from 'lucide-react-native';
 import { StudentSortField, SortOrder } from '../../types/student';
+import { useNotionColors } from '../../hooks/useColors';
+import { useTheme } from '../../contexts/ThemeContext';
 
 interface SortControlsProps {
   onSortChange: (field: StudentSortField, order: SortOrder) => void;
@@ -26,6 +28,8 @@ export const SortControls: React.FC<SortControlsProps> = ({
   currentField,
   currentOrder,
 }) => {
+  const notionColors = useNotionColors();
+  const { isDark } = useTheme();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedField, setSelectedField] = useState<StudentSortField>(currentField);
   const [selectedOrder, setSelectedOrder] = useState<SortOrder>(currentOrder);
@@ -41,11 +45,12 @@ export const SortControls: React.FC<SortControlsProps> = ({
   return (
     <>
       <TouchableOpacity
-        className="flex-row items-center bg-white border border-gray-300 rounded-lg px-4 py-3"
+        className="flex-row items-center justify-center border border-notion-bg-grey dark:border-notion-darkBg-grey rounded-lg px-4 py-3"
+        style={{ backgroundColor: isDark ? '#454B4E' : notionColors.ui.main }}
         onPress={() => setModalVisible(true)}
       >
-        <ArrowUpDown size={20} color="#6b7280" />
-        <Text className="ml-2 text-gray-700 font-medium">
+        <ArrowUpDown size={20} color={notionColors.text.grey} />
+        <Text className="ml-2 text-notion-text-default dark:text-notion-darkText-default font-medium">
           {currentSortLabel} ({currentOrder === 'asc' ? 'A-Z' : 'Z-A'})
         </Text>
       </TouchableOpacity>
@@ -62,39 +67,39 @@ export const SortControls: React.FC<SortControlsProps> = ({
         }
       >
         <View>
-          <Text className="text-gray-700 font-semibold mb-3">Sort By</Text>
+          <Text className="text-notion-text-default dark:text-notion-darkText-default font-semibold mb-3">Sort By</Text>
           {sortOptions.map((option) => (
             <TouchableOpacity
               key={option.field}
               className={`flex-row items-center justify-between p-3 rounded-lg mb-2 ${
-                selectedField === option.field ? 'bg-blue-50' : 'bg-gray-50'
+                selectedField === option.field ? 'bg-notion-bg-blue dark:bg-notion-darkBg-blue' : 'bg-notion-bg-grey dark:bg-notion-darkBg-grey'
               }`}
               onPress={() => setSelectedField(option.field)}
             >
               <Text
                 className={`text-base ${
                   selectedField === option.field
-                    ? 'text-blue-600 font-semibold'
-                    : 'text-gray-900'
+                    ? 'text-notion-text-blue dark:text-notion-darkText-blue font-semibold'
+                    : 'text-notion-text-default dark:text-notion-darkText-default'
                 }`}
               >
                 {option.label}
               </Text>
-              {selectedField === option.field && <Check size={20} color="#2563eb" />}
+              {selectedField === option.field && <Check size={20} color={notionColors.text.blue} />}
             </TouchableOpacity>
           ))}
 
-          <Text className="text-gray-700 font-semibold mb-3 mt-4">Order</Text>
+          <Text className="text-notion-text-default dark:text-notion-darkText-default font-semibold mb-3 mt-4">Order</Text>
           <View className="flex-row space-x-3">
             <TouchableOpacity
               className={`flex-1 p-3 rounded-lg ${
-                selectedOrder === 'asc' ? 'bg-blue-50' : 'bg-gray-50'
+                selectedOrder === 'asc' ? 'bg-notion-bg-blue dark:bg-notion-darkBg-blue' : 'bg-notion-bg-grey dark:bg-notion-darkBg-grey'
               }`}
               onPress={() => setSelectedOrder('asc')}
             >
               <Text
                 className={`text-center font-medium ${
-                  selectedOrder === 'asc' ? 'text-blue-600' : 'text-gray-900'
+                  selectedOrder === 'asc' ? 'text-notion-text-blue dark:text-notion-darkText-blue' : 'text-notion-text-default dark:text-notion-darkText-default'
                 }`}
               >
                 Ascending (A-Z)
@@ -103,13 +108,13 @@ export const SortControls: React.FC<SortControlsProps> = ({
 
             <TouchableOpacity
               className={`flex-1 p-3 rounded-lg ${
-                selectedOrder === 'desc' ? 'bg-blue-50' : 'bg-gray-50'
+                selectedOrder === 'desc' ? 'bg-notion-bg-blue dark:bg-notion-darkBg-blue' : 'bg-notion-bg-grey dark:bg-notion-darkBg-grey'
               }`}
               onPress={() => setSelectedOrder('desc')}
             >
               <Text
                 className={`text-center font-medium ${
-                  selectedOrder === 'desc' ? 'text-blue-600' : 'text-gray-900'
+                  selectedOrder === 'desc' ? 'text-notion-text-blue dark:text-notion-darkText-blue' : 'text-notion-text-default dark:text-notion-darkText-default'
                 }`}
               >
                 Descending (Z-A)

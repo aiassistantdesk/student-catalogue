@@ -122,13 +122,20 @@ export const addStudent = async (
     const studentRef = doc(collection(db, COLLECTIONS.STUDENTS));
     const studentId = studentRef.id;
 
-    const studentData: Student = {
+    const studentData: any = {
       ...student,
       id: studentId,
       teacherId,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
+
+    // Remove undefined fields (Firestore doesn't accept undefined values)
+    Object.keys(studentData).forEach(key => {
+      if (studentData[key] === undefined) {
+        delete studentData[key];
+      }
+    });
 
     await setDoc(studentRef, studentData);
     return studentId;
@@ -147,10 +154,20 @@ export const updateStudent = async (
 ): Promise<void> => {
   try {
     const studentRef = doc(db, COLLECTIONS.STUDENTS, studentId);
-    await updateDoc(studentRef, {
+
+    const updateData: any = {
       ...updates,
       updatedAt: new Date().toISOString(),
+    };
+
+    // Remove undefined fields (Firestore doesn't accept undefined values)
+    Object.keys(updateData).forEach(key => {
+      if (updateData[key] === undefined) {
+        delete updateData[key];
+      }
     });
+
+    await updateDoc(studentRef, updateData);
   } catch (error) {
     console.error('Error updating student:', error);
     throw error;

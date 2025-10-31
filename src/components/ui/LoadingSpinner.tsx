@@ -18,14 +18,14 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
     <>
       <ActivityIndicator size={size} color={color} />
       {message && (
-        <Text className="text-gray-600 text-base mt-3">{message}</Text>
+        <Text className="text-gray-600 dark:text-gray-400 text-base mt-3">{message}</Text>
       )}
     </>
   );
 
   if (fullScreen) {
     return (
-      <View className="flex-1 items-center justify-center bg-white">
+      <View className="flex-1 items-center justify-center bg-white dark:bg-gray-800">
         {content}
       </View>
     );

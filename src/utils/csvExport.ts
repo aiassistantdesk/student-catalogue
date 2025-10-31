@@ -11,7 +11,7 @@ export const exportStudentsToCSV = (students: Student[]): string => {
   // Define CSV headers
   const headers = [
     'Roll No',
-    'Register Name',
+    'Register Number',
     'Student Full Name',
     'Class',
     'Division',
@@ -41,7 +41,7 @@ export const exportStudentsToCSV = (students: Student[]): string => {
   // Create CSV rows
   const rows = students.map(student => [
     student.rollNo || '',
-    student.registerName || '',
+    student.registerNumber || '',
     student.studentFullName || '',
     student.classStandard || '',
     student.division || '',
@@ -143,7 +143,7 @@ export const importStudentsFromCSV = (csvContent: string, teacherId: string): St
       const student: Student = {
         id: `imported_${Date.now()}_${Math.random().toString(36).substr(2, 9)}_${i}`,
         rollNo: fields[0],
-        registerName: fields[1],
+        registerNumber: fields[1],
         studentFullName: fields[2],
         classStandard: fields[3],
         division: fields[4],

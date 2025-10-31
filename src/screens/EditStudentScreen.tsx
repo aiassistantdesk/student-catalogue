@@ -9,6 +9,7 @@ import { StudentForm } from '../components/students/StudentForm';
 import { CreateStudentInput } from '../types/student';
 import { toast } from '../components/ui/Toast';
 import { AlertTriangle } from 'lucide-react-native';
+import { useNotionColors } from '../hooks/useColors';
 
 type EditStudentRouteProp = RouteProp<RootStackParamList, 'EditStudent'>;
 type EditStudentNavigationProp = NativeStackNavigationProp<RootStackParamList, 'EditStudent'>;
@@ -18,6 +19,7 @@ export const EditStudentScreen: React.FC = () => {
   const navigation = useNavigation<EditStudentNavigationProp>();
   const { studentId } = route.params;
   const { getStudentById, updateStudent } = useStudents();
+  const notionColors = useNotionColors();
 
   // Animation values
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -43,6 +45,7 @@ export const EditStudentScreen: React.FC = () => {
 
   const handleSubmit = async (data: CreateStudentInput) => {
     try {
+      console.log('📝 Submitting student update:', { ...data, id: studentId });
       await updateStudent({ ...data, id: studentId });
       toast.success('Student Updated!', `${data.studentFullName}'s information has been saved`);
 
@@ -50,9 +53,11 @@ export const EditStudentScreen: React.FC = () => {
       setTimeout(() => {
         navigation.replace('StudentDetail', { studentId });
       }, 300);
-    } catch (error) {
-      console.error('Update student error:', error);
-      toast.error('Update Failed', 'Could not save changes. Please try again.');
+    } catch (error: any) {
+      console.error('❌ Update student error:', error);
+      console.error('Error message:', error?.message);
+      console.error('Error stack:', error?.stack);
+      toast.error('Update Failed', error?.message || 'Could not save changes. Please try again.');
       throw error;
     }
   };
@@ -63,17 +68,17 @@ export const EditStudentScreen: React.FC = () => {
 
   if (!student) {
     return (
-      <View className="flex-1 bg-gray-50">
+      <View className="flex-1 bg-notion-ui-sidebar dark:bg-notion-darkUi-sidebar">
         <Header
           title="Edit Student"
           showBack
           onBack={() => navigation.goBack()}
         />
         <View className="flex-1 items-center justify-center p-6">
-          <View className="bg-white rounded-2xl p-8 border-2 border-dashed border-gray-300">
-            <AlertTriangle size={48} color="#9ca3af" />
-            <Text className="text-gray-900 text-lg font-semibold mt-4">Student not found</Text>
-            <Text className="text-gray-600 text-sm mt-2">
+          <View className="bg-notion-ui-main dark:bg-notion-darkUi-main rounded-2xl p-8 border-2 border-dashed border-notion-bg-grey dark:border-notion-darkBg-grey">
+            <AlertTriangle size={48} color={notionColors.text.grey} />
+            <Text className="text-notion-text-default dark:text-notion-darkText-default text-lg font-semibold mt-4">Student not found</Text>
+            <Text className="text-notion-text-grey dark:text-notion-darkText-grey text-sm mt-2">
               This student may have been deleted
             </Text>
           </View>
@@ -83,7 +88,7 @@ export const EditStudentScreen: React.FC = () => {
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-notion-ui-sidebar dark:bg-notion-darkUi-sidebar">
       <Header
         title="Edit Student"
         showBack

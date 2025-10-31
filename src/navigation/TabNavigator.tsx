@@ -4,20 +4,27 @@ import { Users, Settings } from 'lucide-react-native';
 import { TabParamList } from './types';
 import { StudentsScreen } from '../screens/StudentsScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
+import { useTheme } from '../contexts/ThemeContext';
+import { NotionColors } from '../constants/Colors';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
 export const TabNavigator: React.FC = () => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+  const colors = isDark ? NotionColors.dark : NotionColors.light;
+
   return (
     <Tab.Navigator
       initialRouteName="Students"
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: '#2563eb',
-        tabBarInactiveTintColor: '#6b7280',
+        tabBarActiveTintColor: colors.text.blue,
+        tabBarInactiveTintColor: colors.text.grey,
         tabBarStyle: {
+          backgroundColor: colors.ui.main,
           borderTopWidth: 1,
-          borderTopColor: '#e5e7eb',
+          borderTopColor: isDark ? colors.bg.grey : colors.bg.grey,
           paddingBottom: 12,  // Increased from 8 for better touch
           paddingTop: 12,     // Increased from 8 for better touch
           height: 68,         // Increased from 60 for larger touch targets

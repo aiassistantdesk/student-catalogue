@@ -56,7 +56,7 @@ export const AddStudentScreen: React.FC = () => {
   };
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-notion-ui-sidebar dark:bg-notion-darkUi-sidebar">
       <Header
         title="Add Student"
         showBack

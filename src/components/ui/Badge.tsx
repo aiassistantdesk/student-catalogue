@@ -17,18 +17,18 @@ export const Badge: React.FC<BadgeProps> = ({
   const getVariantClasses = () => {
     switch (variant) {
       case 'primary':
-        return 'bg-blue-100 text-blue-700';
+        return 'bg-notion-bg-blue dark:bg-notion-darkBg-blue text-notion-text-blue dark:text-notion-darkText-blue';
       case 'success':
-        return 'bg-green-100 text-green-700';
+        return 'bg-notion-bg-green dark:bg-notion-darkBg-green text-notion-text-green dark:text-notion-darkText-green';
       case 'warning':
-        return 'bg-yellow-100 text-yellow-700';
+        return 'bg-notion-bg-yellow dark:bg-notion-darkBg-yellow text-notion-text-yellow dark:text-notion-darkText-yellow';
       case 'danger':
-        return 'bg-red-100 text-red-700';
+        return 'bg-notion-bg-red dark:bg-notion-darkBg-red text-notion-text-red dark:text-notion-darkText-red';
       case 'info':
-        return 'bg-cyan-100 text-cyan-700';
+        return 'bg-notion-bg-purple dark:bg-notion-darkBg-purple text-notion-text-purple dark:text-notion-darkText-purple';
       case 'default':
       default:
-        return 'bg-gray-100 text-gray-700';
+        return 'bg-notion-bg-grey dark:bg-notion-darkBg-grey text-notion-text-grey dark:text-notion-darkText-grey';
     }
   };
 

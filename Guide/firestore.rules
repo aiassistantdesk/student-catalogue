@@ -1,0 +1,67 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to check if user owns the resource
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Helper function to validate required teacher fields
+    function isValidTeacher() {
+      let data = request.resource.data;
+      return data.name is string &&
+             data.email is string &&
+             data.subject is string &&
+             data.schoolName is string &&
+             data.classStandard is string &&
+             data.academicYear is string;
+    }
+
+    // Helper function to validate required student fields
+    function isValidStudent() {
+      let data = request.resource.data;
+      return data.teacherId is string &&
+             data.rollNo is string &&
+             data.registerNumber is string &&
+             data.studentFullName is string &&
+             data.classStandard is string &&
+             data.division is string &&
+             data.academicYear is string;
+    }
+
+    // Teachers collection
+    match /teachers/{teacherId} {
+      // Users can read and write only their own teacher profile
+      allow read: if isOwner(teacherId);
+      allow create: if isOwner(teacherId) && isValidTeacher();
+      allow update: if isOwner(teacherId) && isValidTeacher();
+      allow delete: if isOwner(teacherId);
+    }
+
+    // Students collection
+    match /students/{studentId} {
+      // Teachers can only access students they created (where teacherId matches their uid)
+      allow read: if isAuthenticated() &&
+                     resource.data.teacherId == request.auth.uid;
+
+      allow create: if isAuthenticated() &&
+                       request.resource.data.teacherId == request.auth.uid &&
+                       isValidStudent();
+
+      allow update: if isAuthenticated() &&
+                       resource.data.teacherId == request.auth.uid &&
+                       request.resource.data.teacherId == request.auth.uid &&
+                       isValidStudent();
+
+      allow delete: if isAuthenticated() &&
+                       resource.data.teacherId == request.auth.uid;
+    }
+  }
+}

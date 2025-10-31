@@ -7,6 +7,7 @@ import { Student } from '../../types/student';
 import { Avatar } from '../ui/Avatar';
 import { Badge } from '../ui/Badge';
 import { ChevronRight, Edit, Trash2 } from 'lucide-react-native';
+import { useNotionColors } from '../../hooks/useColors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -17,6 +18,7 @@ interface StudentCardProps {
 
 export const StudentCard: React.FC<StudentCardProps> = ({ student, onDelete }) => {
   const navigation = useNavigation<NavigationProp>();
+  const notionColors = useNotionColors();
 
   const handlePress = () => {
     navigation.navigate('StudentDetail', { studentId: student.id });
@@ -36,7 +38,7 @@ export const StudentCard: React.FC<StudentCardProps> = ({ student, onDelete }) =
 
   return (
     <TouchableOpacity
-      className="bg-white rounded-xl p-4 mb-3 shadow-sm border border-gray-100 active:bg-gray-50"
+      className="bg-notion-ui-main dark:bg-notion-darkUi-main rounded-xl p-4 mb-3 shadow-sm border border-notion-bg-grey dark:border-notion-darkBg-grey active:bg-notion-bg-grey dark:active:bg-notion-darkBg-grey"
       onPress={handlePress}
     >
       <View className="flex-row items-center">
@@ -49,14 +51,14 @@ export const StudentCard: React.FC<StudentCardProps> = ({ student, onDelete }) =
 
         {/* Student Info */}
         <View className="flex-1 ml-4">
-          <Text className="text-gray-900 font-bold text-lg" numberOfLines={1}>
+          <Text className="text-notion-text-default dark:text-notion-darkText-default font-bold text-lg" numberOfLines={1}>
             {student.studentFullName}
           </Text>
 
           <View className="flex-row items-center mt-1">
-            <Text className="text-gray-600 text-sm">Roll No: {student.rollNo}</Text>
-            <Text className="text-gray-400 mx-2">•</Text>
-            <Text className="text-gray-600 text-sm">
+            <Text className="text-notion-text-grey dark:text-notion-darkText-grey text-sm">Roll No: {student.rollNo}</Text>
+            <Text className="text-notion-text-grey dark:text-notion-darkText-grey mx-2">•</Text>
+            <Text className="text-notion-text-grey dark:text-notion-darkText-grey text-sm">
               Class {student.classStandard}-{student.division}
             </Text>
           </View>
@@ -74,20 +76,20 @@ export const StudentCard: React.FC<StudentCardProps> = ({ student, onDelete }) =
         {/* Action Icons */}
         <View className="flex-row items-center ml-2">
           <TouchableOpacity
-            className="p-2 rounded-lg active:bg-blue-50"
+            className="p-2 rounded-lg active:bg-notion-bg-blue dark:active:bg-notion-darkBg-blue"
             onPress={handleEdit}
           >
-            <Edit size={20} color="#2563eb" />
+            <Edit size={20} color={notionColors.text.blue} />
           </TouchableOpacity>
 
           <TouchableOpacity
-            className="p-2 rounded-lg active:bg-red-50 ml-1"
+            className="p-2 rounded-lg active:bg-notion-bg-red dark:active:bg-notion-darkBg-red ml-1"
             onPress={handleDelete}
           >
-            <Trash2 size={20} color="#ef4444" />
+            <Trash2 size={20} color={notionColors.text.red} />
           </TouchableOpacity>
 
-          <ChevronRight size={20} color="#9ca3af" className="ml-1" />
+          <ChevronRight size={20} color={notionColors.text.grey} className="ml-1" />
         </View>
       </View>
     </TouchableOpacity>

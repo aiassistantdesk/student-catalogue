@@ -104,20 +104,29 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
       console.log('🔥 Adding student to Firestore for teacher:', firebaseUser.uid);
 
-      // Add to Firestore (returns the generated ID)
-      const studentId = await addStudentToFirestore(firebaseUser.uid, {
+      // Remove undefined fields (Firestore doesn't accept undefined values)
+      const cleanedInput: any = {
         ...input,
         age: calculateAge(input.birthDate),
+      };
+
+      // Filter out undefined values
+      Object.keys(cleanedInput).forEach(key => {
+        if (cleanedInput[key] === undefined) {
+          delete cleanedInput[key];
+        }
       });
+
+      // Add to Firestore (returns the generated ID)
+      const studentId = await addStudentToFirestore(firebaseUser.uid, cleanedInput);
 
       console.log('✅ Student added to Firestore with ID:', studentId);
 
       // Create the full student object to return
       const newStudent: Student = {
-        ...input,
+        ...cleanedInput,
         id: studentId,
         teacherId: firebaseUser.uid,
-        age: calculateAge(input.birthDate),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -149,10 +158,18 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
         ? calculateAge(input.birthDate)
         : existingStudent.age;
 
-      const updates = {
+      // Remove undefined fields (Firestore doesn't accept undefined values)
+      const updates: any = {
         ...input,
         age,
       };
+
+      // Filter out undefined values
+      Object.keys(updates).forEach(key => {
+        if (updates[key] === undefined) {
+          delete updates[key];
+        }
+      });
 
       // Update in Firestore
       await updateStudentInFirestore(input.id, updates);

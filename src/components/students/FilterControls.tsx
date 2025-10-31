@@ -3,6 +3,8 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Modal, Select, SelectOption, Button } from '../ui';
 import { Filter, X } from 'lucide-react-native';
 import { Gender, CasteCategory, BloodGroup } from '../../types/student';
+import { useNotionColors } from '../../hooks/useColors';
+import { useTheme } from '../../contexts/ThemeContext';
 
 interface FilterControlsProps {
   onFilterChange: (filters: FilterOptions) => void;
@@ -25,6 +27,8 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
   availableDivisions,
   defaultClass,
 }) => {
+  const notionColors = useNotionColors();
+  const { isDark } = useTheme();
   const [modalVisible, setModalVisible] = useState(false);
   const [filters, setFilters] = useState<FilterOptions>({
     classStandard: defaultClass || '',
@@ -85,16 +89,20 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
     setModalVisible(false);
   };
 
-  const activeFilterCount = Object.values(filters).filter((v) => v !== '').length;
+  // Count only manually applied filters (exclude classStandard as it's a default filter)
+  const activeFilterCount = Object.entries(filters).filter(
+    ([key, value]) => value !== '' && key !== 'classStandard'
+  ).length;
 
   return (
     <>
       <TouchableOpacity
-        className="flex-row items-center bg-white border border-gray-300 rounded-lg px-4 py-3"
+        className="flex-row items-center justify-center border border-notion-bg-grey dark:border-notion-darkBg-grey rounded-lg px-4 py-3"
+        style={{ backgroundColor: isDark ? '#454B4E' : notionColors.ui.main }}
         onPress={() => setModalVisible(true)}
       >
-        <Filter size={20} color="#6b7280" />
-        <Text className="ml-2 text-gray-700 font-medium">
+        <Filter size={20} color={notionColors.text.grey} />
+        <Text className="ml-2 text-notion-text-default dark:text-notion-darkText-default font-medium">
           Filters
           {activeFilterCount > 0 && ` (${activeFilterCount})`}
         </Text>

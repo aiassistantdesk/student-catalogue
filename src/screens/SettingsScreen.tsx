@@ -5,6 +5,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { useStudents } from '../contexts/StudentContext';
 import { useTeacher } from '../contexts/TeacherContext';
 import { Button, Modal, ProfileMenu } from '../components/ui';
+import { DarkModeToggle } from '../components/ui/DarkModeToggle';
 import { toast } from '../components/ui/Toast';
 import {
   Trash2,
@@ -28,6 +29,7 @@ import { Student } from '../types/student';
 import { faker } from '@faker-js/faker';
 import { useResponsive } from '../hooks/useResponsive';
 import { shadows } from '../theme/shadows';
+import { useNotionColors } from '../hooks/useColors';
 
 export const SettingsScreen: React.FC = () => {
   const { students, clearAllData, refreshStudents, addStudent } = useStudents();
@@ -37,6 +39,7 @@ export const SettingsScreen: React.FC = () => {
   const [isImporting, setIsImporting] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const { isSmallDevice } = useResponsive();
+  const notionColors = useNotionColors();
 
   // Animation values
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -66,13 +69,28 @@ export const SettingsScreen: React.FC = () => {
 
         const csvData = exportStudentsToCSV(students);
 
+        // Generate filename: class-7A_30.10.2025_09.39.csv
+        const now = new Date();
+        const day = now.getDate().toString().padStart(2, '0');
+        const month = (now.getMonth() + 1).toString().padStart(2, '0');
+        const year = now.getFullYear();
+        const hours = now.getHours().toString().padStart(2, '0');
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+
+        const classStandard = currentSession?.teacher.classStandard || '';
+        const division = currentSession?.teacher.division || '';
+        const className = `Class-${classStandard}${division}`;
+        const dateStr = `${day}.${month}.${year}`;
+        const timeStr = `${hours}.${minutes}`;
+        const filename = `Backup_${className}_${dateStr}_${timeStr}.csv`;
+
         if (Platform.OS === 'web') {
           // For web: Download as file
           const blob = new Blob([csvData], { type: 'text/csv' });
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
-          link.download = `students-backup-${new Date().getTime()}.csv`;
+          link.download = filename;
           link.click();
           URL.revokeObjectURL(url);
         } else {
@@ -102,13 +120,28 @@ export const SettingsScreen: React.FC = () => {
       setIsExporting(true);
       const csvData = exportStudentsToCSV(students);
 
+      // Generate filename: class-7A_30.10.2025_09.39.csv
+      const now = new Date();
+      const day = now.getDate().toString().padStart(2, '0');
+      const month = (now.getMonth() + 1).toString().padStart(2, '0');
+      const year = now.getFullYear();
+      const hours = now.getHours().toString().padStart(2, '0');
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+
+      const classStandard = currentSession?.teacher.classStandard || '';
+      const division = currentSession?.teacher.division || '';
+      const className = `Class-${classStandard}${division}`;
+      const dateStr = `${day}.${month}.${year}`;
+      const timeStr = `${hours}.${minutes}`;
+      const filename = `Export_${className}_${dateStr}_${timeStr}.csv`;
+
       if (Platform.OS === 'web') {
         // For web: Download as CSV file
         const blob = new Blob([csvData], { type: 'text/csv' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `students-export-${new Date().getTime()}.csv`;
+        link.download = filename;
         link.click();
         URL.revokeObjectURL(url);
         toast.success('Export Successful', `Exported ${students.length} students to CSV`);
@@ -247,7 +280,7 @@ export const SettingsScreen: React.FC = () => {
         const student: Student = {
           id: generateId(),
           rollNo: (i + 1).toString().padStart(2, '0'), // Sequential roll numbers: 01, 02, 03...
-          registerName: faker.person.fullName(),
+          registerNumber: `REG${(i + 1).toString().padStart(4, '0')}`, // Sequential register numbers: REG0001, REG0002, etc.
           studentFullName: faker.person.fullName(),
           classStandard: teacherClass, // Use teacher's class
           division: teacherDivision, // Use teacher's division
@@ -300,23 +333,26 @@ export const SettingsScreen: React.FC = () => {
   };
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-notion-ui-sidebar dark:bg-notion-darkUi-sidebar">
       {/* Enhanced Header */}
-      <View className="bg-white px-6 py-4 flex-row items-center justify-between border-b border-gray-200" style={shadows.sm}>
+      <View className="bg-notion-ui-main dark:bg-notion-darkUi-main px-6 py-4 flex-row items-center justify-between border-b border-notion-bg-grey dark:border-notion-darkBg-grey" style={shadows.sm}>
         <View className="flex-row items-center">
-          <View className="bg-purple-100 rounded-full p-2">
-            <SettingsIcon size={28} color="#9333ea" />
+          <View className="bg-notion-bg-purple dark:bg-notion-darkBg-purple rounded-full p-2">
+            <SettingsIcon size={28} color={notionColors.text.purple} />
           </View>
           <View className="ml-3">
-            <Text className="text-xl font-bold text-gray-900">Settings</Text>
+            <Text className="text-xl font-bold text-notion-text-default dark:text-notion-darkText-grey">Settings</Text>
             {currentSession && (
-              <Text className="text-xs text-gray-500">
+              <Text className="text-xs text-notion-text-grey dark:text-notion-darkText-grey">
                 Class {currentSession.teacher.classStandard}{currentSession.teacher.division ? `-${currentSession.teacher.division}` : ''} • {currentSession.academicYear}
               </Text>
             )}
           </View>
         </View>
-        <ProfileMenu />
+        <View className="flex-row items-center">
+          <DarkModeToggle />
+          <ProfileMenu />
+        </View>
       </View>
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
@@ -329,28 +365,28 @@ export const SettingsScreen: React.FC = () => {
           <View className="px-6 py-6">
             {/* Data Statistics Card */}
             <Animated.View
-              className="bg-white p-6 rounded-2xl border border-gray-200 mb-6"
+              className="bg-notion-ui-main dark:bg-notion-darkUi-main p-6 rounded-2xl border border-notion-bg-grey dark:border-notion-darkBg-grey mb-6"
               style={[shadows.md, { transform: [{ scale: fadeAnim }] }]}
             >
               <View className="mb-4">
-                <Text className="text-xl font-bold text-gray-900 mb-1">Data Overview</Text>
-                <Text className="text-sm text-gray-500">Current student statistics</Text>
+                <Text className="text-xl font-bold text-notion-text-default dark:text-notion-darkText-default mb-1">Data Overview</Text>
+                <Text className="text-sm text-notion-text-grey dark:text-notion-darkText-default" style={{ opacity: 0.7 }}>Current student statistics</Text>
               </View>
 
               <View className="flex-row mb-4">
-                <View className="flex-1 bg-blue-50 p-4 rounded-xl mr-2">
-                  <Text className="text-sm text-blue-600 mb-1">Total</Text>
-                  <Text className="text-3xl font-bold text-blue-600">{students.length}</Text>
+                <View className="flex-1 bg-notion-bg-blue dark:bg-notion-darkBg-blue p-4 rounded-xl mr-2">
+                  <Text className="text-sm text-notion-text-blue dark:text-notion-darkText-blue mb-1">Total</Text>
+                  <Text className="text-3xl font-bold text-notion-text-blue dark:text-notion-darkText-blue">{students.length}</Text>
                 </View>
-                <View className="flex-1 bg-green-50 p-4 rounded-xl mr-2">
-                  <Text className="text-sm text-green-600 mb-1">Male</Text>
-                  <Text className="text-3xl font-bold text-green-600">
+                <View className="flex-1 bg-notion-bg-green dark:bg-notion-darkBg-green p-4 rounded-xl mr-2">
+                  <Text className="text-sm text-notion-text-green dark:text-notion-darkText-green mb-1">Male</Text>
+                  <Text className="text-3xl font-bold text-notion-text-green dark:text-notion-darkText-green">
                     {students.filter(s => s.gender === 'male').length}
                   </Text>
                 </View>
-                <View className="flex-1 bg-pink-50 p-4 rounded-xl">
-                  <Text className="text-sm text-pink-600 mb-1">Female</Text>
-                  <Text className="text-3xl font-bold text-pink-600">
+                <View className="flex-1 bg-notion-bg-pink dark:bg-notion-darkBg-pink p-4 rounded-xl">
+                  <Text className="text-sm text-notion-text-pink dark:text-notion-darkText-pink mb-1">Female</Text>
+                  <Text className="text-3xl font-bold text-notion-text-pink dark:text-notion-darkText-pink">
                     {students.filter(s => s.gender === 'female').length}
                   </Text>
                 </View>
@@ -359,29 +395,29 @@ export const SettingsScreen: React.FC = () => {
 
             {/* Data Management Card */}
             <Animated.View
-              className="bg-white p-6 rounded-2xl border border-gray-200 mb-6"
+              className="bg-notion-ui-main dark:bg-notion-darkUi-main p-6 rounded-2xl border border-notion-bg-grey dark:border-notion-darkBg-grey mb-6"
               style={[shadows.md, { transform: [{ scale: fadeAnim }] }]}
             >
               <View className="mb-4">
-                <Text className="text-xl font-bold text-gray-900 mb-1">Data Management</Text>
-                <Text className="text-sm text-gray-500">Import, export, and generate sample data</Text>
+                <Text className="text-xl font-bold text-notion-text-default dark:text-notion-darkText-default mb-1">Data Management</Text>
+                <Text className="text-sm text-notion-text-grey dark:text-notion-darkText-default" style={{ opacity: 0.7 }}>Import, export, and generate sample data</Text>
               </View>
 
               {/* Export Button */}
               <TouchableOpacity
                 onPress={handleExportData}
                 disabled={isExporting || students.length === 0}
-                className={`${isExporting || students.length === 0 ? 'opacity-50' : ''} bg-green-500 py-4 px-4 rounded-xl flex-row items-center justify-between mb-3`}
+                className={`${isExporting || students.length === 0 ? 'opacity-50' : ''} bg-notion-bg-green dark:bg-notion-darkBg-green border border-notion-bg-green dark:border-notion-darkBg-green py-4 px-4 rounded-xl flex-row items-center justify-between mb-3`}
               >
                 <View className="flex-row items-center flex-1">
-                  <Download size={20} color="#ffffff" />
+                  <Download size={20} color={notionColors.text.green} />
                   <View className="ml-3">
-                    <Text className="text-base font-semibold text-white">Export to CSV</Text>
-                    <Text className="text-xs text-green-100">Download student data as CSV file</Text>
+                    <Text className="text-base font-semibold text-notion-text-green dark:text-notion-darkText-green">Export to CSV</Text>
+                    <Text className="text-xs text-notion-text-green dark:text-white" style={{ opacity: 0.8 }}>Download student data as CSV file</Text>
                   </View>
                 </View>
-                {students.length > 0 && (
-                  <Text className="text-sm font-bold text-white">{students.length} students</Text>
+                {students.length > 0 && !isSmallDevice && (
+                  <Text className="text-sm font-bold text-notion-text-green dark:text-notion-darkText-green">{students.length} students</Text>
                 )}
               </TouchableOpacity>
 
@@ -389,12 +425,12 @@ export const SettingsScreen: React.FC = () => {
               <TouchableOpacity
                 onPress={handleImportData}
                 disabled={isImporting}
-                className={`${isImporting ? 'opacity-50' : ''} bg-blue-500 py-4 px-4 rounded-xl flex-row items-center mb-3`}
+                className={`${isImporting ? 'opacity-50' : ''} bg-notion-bg-blue dark:bg-notion-darkBg-blue border border-notion-bg-blue dark:border-notion-darkBg-blue py-4 px-4 rounded-xl flex-row items-center mb-3`}
               >
-                <Upload size={20} color="#ffffff" />
+                <Upload size={20} color={notionColors.text.blue} />
                 <View className="ml-3">
-                  <Text className="text-base font-semibold text-white">Import from CSV</Text>
-                  <Text className="text-xs text-blue-100">Upload CSV file to add students</Text>
+                  <Text className="text-base font-semibold text-notion-text-blue dark:text-notion-darkText-blue">Import from CSV</Text>
+                  <Text className="text-xs text-notion-text-blue dark:text-white" style={{ opacity: 0.8 }}>Upload CSV file to add students</Text>
                 </View>
               </TouchableOpacity>
 
@@ -402,37 +438,42 @@ export const SettingsScreen: React.FC = () => {
               <TouchableOpacity
                 onPress={generateSampleData}
                 disabled={isGenerating}
-                className={`${isGenerating ? 'opacity-50' : ''} bg-purple-500 py-4 px-4 rounded-xl flex-row items-center justify-between`}
+                className={`${isGenerating ? 'opacity-50' : ''} bg-notion-bg-purple dark:bg-notion-darkBg-purple border border-notion-bg-purple dark:border-notion-darkBg-purple py-4 px-4 rounded-xl flex-row items-center justify-between`}
               >
                 <View className="flex-row items-center flex-1">
-                  <PlusCircle size={20} color="#ffffff" />
-                  <Text className="ml-3 text-base font-semibold text-white">Generate Sample Data</Text>
+                  <PlusCircle size={20} color={notionColors.text.purple} />
+                  <View className="ml-3">
+                    <Text className="text-base font-semibold text-notion-text-purple dark:text-notion-darkText-purple">Generate Sample Data</Text>
+                    <Text className="text-xs text-notion-text-purple dark:text-white" style={{ opacity: 0.8 }}>Add 10 sample students for testing</Text>
+                  </View>
                 </View>
-                <Text className="text-sm font-bold text-white">+10</Text>
+                {!isSmallDevice && (
+                  <Text className="text-sm font-bold text-notion-text-purple dark:text-notion-darkText-purple">+10</Text>
+                )}
               </TouchableOpacity>
             </Animated.View>
 
             {/* Danger Zone Card */}
             <Animated.View
-              className="bg-white p-6 rounded-2xl border border-red-200 mb-6"
+              className="bg-notion-ui-main dark:bg-notion-darkUi-main p-6 rounded-2xl border border-notion-bg-red dark:border-notion-darkBg-red mb-6"
               style={[shadows.md, { transform: [{ scale: fadeAnim }] }]}
             >
               <View className="mb-4">
-                <Text className="text-xl font-bold text-red-600 mb-1">Danger Zone</Text>
-                <Text className="text-sm text-gray-500">Irreversible actions</Text>
+                <Text className="text-xl font-bold text-notion-text-red dark:text-notion-darkText-red mb-1">Danger Zone</Text>
+                <Text className="text-sm text-notion-text-grey dark:text-notion-darkText-default" style={{ opacity: 0.7 }}>Irreversible actions</Text>
               </View>
 
               <TouchableOpacity
                 onPress={() => setClearModalVisible(true)}
                 disabled={students.length === 0}
-                className={`${students.length === 0 ? 'opacity-50' : ''} bg-red-600 py-4 px-4 rounded-xl flex-row items-center justify-center`}
+                className={`${students.length === 0 ? 'opacity-50' : ''} bg-notion-text-red dark:bg-notion-darkText-red py-4 px-4 rounded-xl flex-row items-center justify-center`}
               >
                 <Trash2 size={20} color="#fff" />
                 <Text className="ml-3 text-base font-semibold text-white">Clear All Data</Text>
               </TouchableOpacity>
 
               {students.length > 0 && (
-                <Text className="text-sm text-red-600 mt-3 text-center">
+                <Text className="text-sm text-notion-text-red dark:text-notion-darkText-red mt-3 text-center">
                   This will delete {students.length} student{students.length !== 1 ? 's' : ''}
                 </Text>
               )}
@@ -441,17 +482,18 @@ export const SettingsScreen: React.FC = () => {
         </Animated.View>
       </ScrollView>
 
-      {/* Enhanced Clear Data Confirmation Modal */}
+      {/* Clear Data Confirmation Modal - Notion Style */}
       <Modal
         visible={clearModalVisible}
         onClose={() => setClearModalVisible(false)}
-        title="⚠️ Confirm Data Deletion"
+        title=""
         size="sm"
         footer={
-          <View className="flex-row space-x-3">
+          <View className="flex-row gap-3">
             <View className="flex-1">
               <Button
                 variant="outline"
+                size="md"
                 fullWidth
                 onPress={() => setClearModalVisible(false)}
               >
@@ -459,39 +501,61 @@ export const SettingsScreen: React.FC = () => {
               </Button>
             </View>
             <View className="flex-1">
-              <Button variant="danger" fullWidth onPress={handleClearData}>
-                Delete All
+              <Button
+                variant="danger"
+                size="md"
+                fullWidth
+                onPress={handleClearData}
+              >
+                Delete All Data
               </Button>
             </View>
           </View>
         }
       >
-        <View className="items-center py-6">
-          <View className="bg-red-100 rounded-full p-6 mb-4">
-            <AlertTriangle size={48} color="#ef4444" />
-          </View>
-          <Text className="text-gray-900 text-xl mb-3 text-center font-bold">
-            Delete All Student Data?
-          </Text>
-          <View className="bg-red-50 p-4 rounded-xl mb-4 w-full">
-            <Text className="text-gray-700 text-base text-center mb-2">
-              You are about to permanently delete:
-            </Text>
-            <View className="bg-white p-3 rounded-lg">
-              <Text className="text-red-600 text-2xl text-center font-bold">
-                {students.length} Student{students.length !== 1 ? 's' : ''}
-              </Text>
+        <View>
+          {/* Icon and Title - 8px top padding */}
+          <View className="items-center mb-5 pt-2">
+            {/* Icon Container - 56x56 with 14px padding = 28px icon space */}
+            <View className="bg-notion-bg-red dark:bg-notion-darkBg-red rounded-xl p-3.5 mb-3">
+              <AlertTriangle size={40} color={notionColors.text.red} strokeWidth={2} />
             </View>
-          </View>
-          <View className="bg-blue-50 p-3 rounded-lg border border-blue-200 mb-2">
-            <Text className="text-blue-900 text-sm text-center font-semibold">
-              💾 CSV backup will be automatically exported before deletion
+
+            {/* Title - 18px, bold, 8px bottom margin */}
+            <Text className="text-notion-text-default dark:text-notion-darkText-default text-lg font-bold text-center mb-2 px-4">
+              Delete all student data?
+            </Text>
+
+            {/* Description - 14px, line height 20px */}
+            <Text className="text-notion-text-grey dark:text-notion-darkText-grey text-sm text-center px-6" style={{ lineHeight: 20 }}>
+              This action cannot be undone. All student records will be permanently removed.
             </Text>
           </View>
-          <View className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
-            <Text className="text-yellow-900 text-sm text-center font-semibold">
-              ⚠️ This action cannot be undone
-            </Text>
+
+          {/* Info Box - 16px padding, 12px border radius */}
+          <View className="bg-notion-ui-sidebar dark:bg-notion-darkUi-sidebar rounded-xl border border-notion-bg-grey dark:border-notion-darkBg-grey overflow-hidden">
+            {/* First Info Item - 16px padding */}
+            <View className="flex-row items-start p-4">
+              <Users size={16} color={notionColors.text.red} style={{ marginTop: 2 }} />
+              <View className="ml-3 flex-1">
+                <Text className="text-notion-text-grey dark:text-notion-darkText-grey text-sm" style={{ lineHeight: 20 }}>
+                  All records from your current class will be deleted
+                </Text>
+              </View>
+            </View>
+
+            {/* Divider - 1px, no margin */}
+            <View className="h-px bg-notion-bg-grey dark:bg-notion-darkBg-grey mx-4" />
+
+            {/* Second Info Item - 16px padding */}
+            <View className="flex-row items-start p-4">
+              <Download size={16} color={notionColors.text.green} style={{ marginTop: 2 }} />
+              <View className="ml-3 flex-1">
+                <Text className="text-notion-text-grey dark:text-notion-darkText-grey text-sm" style={{ lineHeight: 20 }}>
+                  A CSV export will be downloaded before deletion
+                </Text>
+              </View>
+            </View>
           </View>
         </View>
       </Modal>

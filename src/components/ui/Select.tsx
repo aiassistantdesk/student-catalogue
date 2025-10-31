@@ -49,31 +49,31 @@ export const Select: React.FC<SelectProps> = ({
   return (
     <View className={`mb-4 ${containerClassName}`}>
       {label && (
-        <Text className="text-gray-700 text-sm font-medium mb-1">
+        <Text className="text-notion-text-default dark:text-notion-darkText-default text-sm font-medium mb-1">
           {label}
-          {required && <Text className="text-red-600"> *</Text>}
+          {required && <Text className="text-notion-text-red dark:text-notion-darkText-red"> *</Text>}
         </Text>
       )}
 
       <TouchableOpacity
         className={`
           border rounded-lg px-4 py-3
-          ${error ? 'border-red-500' : 'border-gray-300'}
-          ${disabled ? 'bg-gray-100' : 'bg-white'}
+          ${error ? 'border-notion-text-red dark:border-notion-darkText-red' : 'border-notion-bg-grey dark:border-notion-darkBg-grey'}
+          ${disabled ? 'bg-notion-bg-grey dark:bg-notion-darkBg-grey' : 'bg-notion-ui-main dark:bg-notion-darkUi-main'}
         `}
         onPress={() => !disabled && setModalVisible(true)}
         disabled={disabled}
       >
         <Text
           className={`text-base ${
-            selectedOption ? 'text-gray-900' : 'text-gray-400'
+            selectedOption ? 'text-notion-text-default dark:text-notion-darkText-default' : 'text-notion-text-grey dark:text-notion-darkText-grey'
           }`}
         >
           {displayValue}
         </Text>
       </TouchableOpacity>
 
-      {error && <Text className="text-red-600 text-sm mt-1">{error}</Text>}
+      {error && <Text className="text-notion-text-red dark:text-notion-darkText-red text-sm mt-1">{error}</Text>}
 
       <Modal
         visible={modalVisible}
@@ -82,13 +82,13 @@ export const Select: React.FC<SelectProps> = ({
         onRequestClose={() => setModalVisible(false)}
       >
         <View className="flex-1 justify-end bg-black/50">
-          <View className="bg-white rounded-t-3xl max-h-96">
-            <View className="p-4 border-b border-gray-200 flex-row items-center justify-between">
-              <Text className="text-lg font-semibold text-gray-900">
+          <View className="bg-notion-ui-main dark:bg-notion-darkUi-main rounded-t-3xl max-h-96">
+            <View className="p-4 border-b border-notion-bg-grey dark:border-notion-darkBg-grey flex-row items-center justify-between">
+              <Text className="text-lg font-semibold text-notion-text-default dark:text-notion-darkText-default">
                 {label || 'Select'}
               </Text>
               <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Text className="text-blue-600 text-base font-medium">Done</Text>
+                <Text className="text-notion-text-blue dark:text-notion-darkText-blue text-base font-medium">Done</Text>
               </TouchableOpacity>
             </View>
 
@@ -97,16 +97,16 @@ export const Select: React.FC<SelectProps> = ({
               keyExtractor={(item) => item.value}
               renderItem={({ item }) => (
                 <TouchableOpacity
-                  className={`p-4 border-b border-gray-100 ${
-                    item.value === value ? 'bg-blue-50' : ''
+                  className={`p-4 border-b border-notion-bg-grey dark:border-notion-darkBg-grey ${
+                    item.value === value ? 'bg-notion-bg-blue dark:bg-notion-darkBg-blue' : ''
                   }`}
                   onPress={() => handleSelect(item.value)}
                 >
                   <Text
                     className={`text-base ${
                       item.value === value
-                        ? 'text-blue-600 font-semibold'
-                        : 'text-gray-900'
+                        ? 'text-notion-text-blue dark:text-notion-darkText-blue font-semibold'
+                        : 'text-notion-text-default dark:text-notion-darkText-default'
                     }`}
                   >
                     {item.label}

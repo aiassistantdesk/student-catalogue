@@ -14,12 +14,13 @@ export const Card: React.FC<CardProps> = ({
   onPress,
   pressable = false,
 }) => {
-  const cardClasses = `bg-white rounded-xl p-4 shadow-sm border border-gray-100 ${className}`;
+  // Using Notion UI colors: main window bg with grey bg border
+  const cardClasses = `bg-notion-ui-main dark:bg-notion-darkUi-main rounded-xl p-4 shadow-sm border border-notion-bg-grey dark:border-notion-darkBg-grey ${className}`;
 
   if (pressable || onPress) {
     return (
       <TouchableOpacity
-        className={`${cardClasses} active:bg-gray-50`}
+        className={`${cardClasses} active:bg-notion-ui-sidebar dark:active:bg-notion-darkUi-sidebar`}
         onPress={onPress}
         activeOpacity={0.7}
       >

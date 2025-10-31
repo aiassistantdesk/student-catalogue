@@ -6,7 +6,7 @@ This guide will help you deploy your Classroom Dashboard app to Firebase Hosting
 
 - Firebase CLI installed (✅ Already installed)
 - Expo project configured (✅ Already configured)
-- Firebase project created (✅ classroom-dashboard-3a8c9)
+- Firebase project created (✅ student-catalogue)
 
 ## Part 1: Deploy Web App to Firebase Hosting
 
@@ -24,7 +24,7 @@ This will open a browser window for you to authenticate with your Google account
 firebase projects:list
 ```
 
-Make sure `classroom-dashboard-3a8c9` is in the list.
+Make sure `student-catalogue` is in the list.
 
 ### Step 3: Deploy to Firebase Hosting
 
@@ -33,8 +33,8 @@ firebase deploy --only hosting
 ```
 
 This will deploy your web app to:
-- **Production URL**: `https://classroom-dashboard-3a8c9.web.app`
-- **Alternative URL**: `https://classroom-dashboard-3a8c9.firebaseapp.com`
+- **Production URL**: `https://student-catalogue.web.app`
+- **Alternative URL**: `https://student-catalogue.firebaseapp.com`
 
 ### Step 4: View Your Live Website
 

@@ -6,6 +6,7 @@ import * as z from 'zod';
 import { Input } from '../ui/Input';
 import { Select, SelectOption } from '../ui/Select';
 import { calculateCurrentAcademicYear, getAcademicYearOptions } from '../../utils/academicYear';
+import { useNotionColors } from '../../hooks/useColors';
 
 const teacherSchema = z.object({
   name: z.string().min(3, 'Full name must be at least 3 characters'),
@@ -32,6 +33,7 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
   isSubmitting,
   initialEmail,
 }) => {
+  const notionColors = useNotionColors();
   const { control, handleSubmit, formState: { errors } } = useForm<TeacherFormData>({
     resolver: zodResolver(teacherSchema),
     defaultValues: {
@@ -41,6 +43,21 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
       division: defaultValues?.division || '', // Default to empty string
     },
   });
+
+  const classOptions: SelectOption[] = [
+    { label: '1', value: '1' },
+    { label: '2', value: '2' },
+    { label: '3', value: '3' },
+    { label: '4', value: '4' },
+    { label: '5', value: '5' },
+    { label: '6', value: '6' },
+    { label: '7', value: '7' },
+    { label: '8', value: '8' },
+    { label: '9', value: '9' },
+    { label: '10', value: '10' },
+    { label: '11', value: '11' },
+    { label: '12', value: '12' },
+  ];
 
   const divisionOptions: SelectOption[] = [
     { label: 'A', value: 'A' },
@@ -55,22 +72,7 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
   }));
 
   return (
-    <View className="p-6 bg-white rounded-2xl border border-gray-200">
-      <Controller
-        control={control}
-        name="name"
-        render={({ field: { onChange, onBlur, value } }) => (
-          <Input
-            label="Full Name"
-            placeholder="Enter your full name"
-            value={value}
-            onChangeText={onChange}
-            onBlur={onBlur}
-            error={errors.name?.message}
-          />
-        )}
-      />
-
+    <View className="p-6 bg-notion-ui-main dark:bg-notion-darkUi-main rounded-2xl border border-notion-bg-grey dark:border-notion-darkBg-grey">
       <Controller
         control={control}
         name="email"
@@ -85,6 +87,21 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
             keyboardType="email-address"
             autoCapitalize="none"
             editable={!initialEmail} // Disable if pre-filled from login
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="name"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <Input
+            label="Full Name"
+            placeholder="Enter your full name"
+            value={value}
+            onChangeText={onChange}
+            onBlur={onBlur}
+            error={errors.name?.message}
           />
         )}
       />
@@ -124,14 +141,14 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
           <Controller
             control={control}
             name="classStandard"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <Input
+            render={({ field: { onChange, value } }) => (
+              <Select
                 label="Class Teacher Of"
-                placeholder="e.g., 10"
                 value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
+                options={classOptions}
+                onChange={onChange}
                 error={errors.classStandard?.message}
+                required
               />
             )}
           />
@@ -171,7 +188,10 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
       <TouchableOpacity
         onPress={handleSubmit(onSubmit)}
         disabled={isSubmitting}
-        className={`mt-6 py-4 rounded-xl ${isSubmitting ? 'bg-gray-400' : 'bg-blue-600'}`}
+        className="mt-6 py-4 rounded-xl"
+        style={{
+          backgroundColor: isSubmitting ? notionColors.bg.grey : notionColors.text.blue,
+        }}
       >
         <Text className="text-white text-center font-bold text-lg">
           {isSubmitting ? 'Saving...' : 'Save and Continue'}

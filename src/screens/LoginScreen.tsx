@@ -14,14 +14,18 @@ import { RootStackParamList } from '../navigation/types';
 import { BookOpen, AlertCircle } from 'lucide-react-native';
 import { toast } from '../components/ui/Toast';
 import { GoogleIcon } from '../components/icons/GoogleIcon';
+import { OneTapSignIn } from '../components/auth/OneTapSignIn';
+import { useNotionColors } from '../hooks/useColors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export const LoginScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const { loginWithGoogle } = useAuth();
+  const notionColors = useNotionColors();
   const [validationError, setValidationError] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [showOneTap, setShowOneTap] = useState(true);
 
   // Animation values
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -87,8 +91,25 @@ export const LoginScreen: React.FC = () => {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-gray-50"
+      className="flex-1 bg-notion-ui-sidebar dark:bg-notion-darkUi-sidebar"
     >
+      {/* Google One Tap Sign-In - Currently disabled due to strict CORS requirements */}
+      {/* One Tap works but requires specific domain configuration that may conflict with Firebase Hosting */}
+      {/* The manual "Sign in with Google" button below provides the same functionality */}
+      {/* To re-enable: uncomment this block and ensure OAuth client has exact domain match */}
+      {/* {Platform.OS === 'web' && showOneTap && (
+        <OneTapSignIn
+          onSuccess={() => {
+            setShowOneTap(false);
+            toast.success('Welcome!', 'Signed in with Google One Tap');
+          }}
+          onError={(error) => {
+            console.log('One Tap error:', error);
+          }}
+          disabled={googleLoading}
+        />
+      )} */}
+
       <Animated.View
         className="flex-1 justify-center px-6"
         style={{
@@ -103,13 +124,13 @@ export const LoginScreen: React.FC = () => {
             transform: [{ scale: logoScale }],
           }}
         >
-          <View className="bg-blue-600 rounded-full p-5 mb-4 shadow-xl">
-            <BookOpen size={48} color="#fff" />
+          <View className="bg-notion-bg-blue dark:bg-notion-darkBg-blue rounded-full p-5 mb-4 shadow-xl">
+            <BookOpen size={48} color={notionColors.text.blue} />
           </View>
-          <Text className="text-4xl font-bold text-gray-900 mb-2">
+          <Text className="text-4xl font-bold text-notion-text-default dark:text-notion-darkText-default mb-2">
             Welcome
           </Text>
-          <Text className="text-gray-600 text-center text-base">
+          <Text className="text-notion-text-grey dark:text-notion-darkText-grey text-center text-base">
             Sign in to manage your students
           </Text>
         </Animated.View>
@@ -124,26 +145,26 @@ export const LoginScreen: React.FC = () => {
             {/* Error Messages */}
             {validationError && (
               <Animated.View
-                className="bg-red-50 border border-red-300 rounded-xl p-4 mb-4"
+                className="bg-notion-bg-red dark:bg-notion-darkBg-red border border-notion-bg-red dark:border-notion-darkBg-red rounded-xl p-4 mb-4"
                 style={{
                   opacity: fadeAnim,
                 }}
               >
                 <View className="flex-row items-center">
-                  <AlertCircle size={18} color="#ef4444" />
-                  <Text className="text-red-600 text-sm ml-2 flex-1">
+                  <AlertCircle size={18} color={notionColors.text.red} />
+                  <Text className="text-notion-text-red dark:text-notion-darkText-red text-sm ml-2 flex-1">
                     {validationError}
                   </Text>
                 </View>
               </Animated.View>
             )}
 
-            {/* Google Sign-In Button */}
+            {/* Google Sign-In Button (Standard Popup/Redirect) */}
             <View className="items-center">
               <TouchableOpacity
                 onPress={handleGoogleSignIn}
                 disabled={googleLoading}
-                className={`bg-white rounded-full py-3.5 px-6 flex-row items-center justify-center shadow-md border-2 border-gray-300 ${
+                className={`bg-notion-ui-main dark:bg-notion-darkUi-main rounded-full py-3.5 px-6 flex-row items-center justify-center shadow-md border-2 border-notion-bg-grey dark:border-notion-darkBg-grey ${
                   googleLoading ? 'opacity-50' : ''
                 }`}
                 activeOpacity={0.8}
@@ -158,13 +179,13 @@ export const LoginScreen: React.FC = () => {
                 }}
               >
               {googleLoading ? (
-                <Text className="text-gray-700 font-medium text-base">
+                <Text className="text-notion-text-default dark:text-notion-darkText-default font-medium text-base">
                   Signing in...
                 </Text>
               ) : (
                 <>
                   <GoogleIcon size={20} />
-                  <Text className="text-gray-700 font-medium text-base ml-3">
+                  <Text className="text-notion-text-default dark:text-notion-darkText-default font-medium text-base ml-3">
                     Sign in with Google
                   </Text>
                 </>

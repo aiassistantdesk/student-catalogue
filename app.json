@@ -32,8 +32,6 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "privacy": "https://student-catalogue.web.app/privacy-policy.html",
-    "termsOfService": "https://student-catalogue.web.app/terms-of-service.html",
     "extra": {
       "eas": {
         "projectId": "your-eas-project-id"

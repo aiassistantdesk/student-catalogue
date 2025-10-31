@@ -6,7 +6,10 @@ import {
   onAuthStateChanged,
   User,
   UserCredential,
+  GoogleAuthProvider,
+  signInWithCredential,
 } from 'firebase/auth';
+import { Platform } from 'react-native';
 import { auth, googleProvider } from '../config/firebase';
 import { saveTeacherProfile } from './firestore';
 
@@ -15,13 +18,21 @@ import { saveTeacherProfile } from './firestore';
  */
 export const signInWithGoogle = async (): Promise<UserCredential> => {
   try {
-    // Try popup first (works better on desktop)
-    const result = await signInWithPopup(auth, googleProvider);
+    // On web platform, use popup/redirect
+    if (Platform.OS === 'web') {
+      // Try popup first (works better on desktop)
+      const result = await signInWithPopup(auth, googleProvider);
 
-    // Don't create teacher profile here - let CreateTeacherScreen handle it
-    // This prevents Firestore calls before user has set up their profile
+      // Don't create teacher profile here - let CreateTeacherScreen handle it
+      // This prevents Firestore calls before user has set up their profile
 
-    return result;
+      return result;
+    } else {
+      // On iOS/Android, signInWithPopup is not supported
+      // Use redirect flow instead
+      await signInWithRedirect(auth, googleProvider);
+      throw new Error('redirect'); // Signal that redirect was initiated
+    }
   } catch (error: any) {
     // If popup is blocked, fall back to redirect
     if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
@@ -83,4 +94,23 @@ export const subscribeToAuthState = (
  */
 export const isAuthenticated = (): boolean => {
   return !!auth.currentUser;
+};
+
+/**
+ * Sign in with Google One Tap using ID token
+ * This is called by the OneTapSignIn component after receiving the credential
+ */
+export const signInWithOneTap = async (idToken: string): Promise<UserCredential> => {
+  try {
+    // Create a Google credential with the token from One Tap
+    const credential = GoogleAuthProvider.credential(idToken);
+
+    // Sign in to Firebase with the credential
+    const result = await signInWithCredential(auth, credential);
+
+    return result;
+  } catch (error) {
+    console.error('Error signing in with One Tap:', error);
+    throw error;
+  }
 };

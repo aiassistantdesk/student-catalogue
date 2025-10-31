@@ -8,6 +8,7 @@ import { useTeacher } from '../contexts/TeacherContext';
 import { RootStackParamList } from '../navigation/types';
 import { toast } from '../components/ui/Toast';
 import { GraduationCap } from 'lucide-react-native';
+import { useNotionColors } from '../hooks/useColors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -15,6 +16,7 @@ export const CreateTeacherScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const { email, isProfileComplete, checkProfileCompletion, firebaseUser } = useAuth();
   const { saveTeacher } = useTeacher();
+  const notionColors = useNotionColors();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Animation values
@@ -100,7 +102,7 @@ export const CreateTeacherScreen: React.FC = () => {
   };
 
   return (
-    <ScrollView className="flex-1 bg-gray-50">
+    <ScrollView className="flex-1 bg-notion-ui-sidebar dark:bg-notion-darkUi-sidebar">
       <Animated.View
         className="p-6"
         style={{
@@ -115,16 +117,16 @@ export const CreateTeacherScreen: React.FC = () => {
             transform: [{ scale: iconScale }],
           }}
         >
-          <View className="bg-blue-600 rounded-full p-6 mb-4">
-            <GraduationCap size={56} color="#fff" />
+          <View className="bg-notion-bg-blue dark:bg-notion-darkBg-blue rounded-full p-6 mb-4">
+            <GraduationCap size={56} color={notionColors.text.blue} />
           </View>
-          <Text className="text-4xl font-bold text-gray-900 mb-2 text-center">
+          <Text className="text-4xl font-bold text-notion-text-default dark:text-notion-darkText-default mb-2 text-center">
             Welcome!
           </Text>
-          <Text className="text-lg text-gray-600 mb-2 text-center">
+          <Text className="text-lg text-notion-text-grey dark:text-notion-darkText-grey mb-2 text-center">
             Let's set up your teacher profile
           </Text>
-          <Text className="text-sm text-gray-500 text-center max-w-md">
+          <Text className="text-sm text-notion-text-grey dark:text-notion-darkText-grey text-center max-w-md">
             This will help you manage your classroom and students effectively
           </Text>
         </Animated.View>

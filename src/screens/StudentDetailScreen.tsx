@@ -9,6 +9,7 @@ import { StudentProfile } from '../components/students/StudentProfile';
 import { Button, Modal } from '../components/ui';
 import { Edit, Trash2, AlertTriangle } from 'lucide-react-native';
 import { toast } from '../components/ui/Toast';
+import { useNotionColors } from '../hooks/useColors';
 
 type StudentDetailRouteProp = RouteProp<RootStackParamList, 'StudentDetail'>;
 type StudentDetailNavigationProp = NativeStackNavigationProp<RootStackParamList, 'StudentDetail'>;
@@ -19,6 +20,7 @@ export const StudentDetailScreen: React.FC = () => {
   const { studentId } = route.params;
   const { getStudentById, deleteStudent } = useStudents();
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const notionColors = useNotionColors();
 
   // Animation values
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -89,17 +91,17 @@ export const StudentDetailScreen: React.FC = () => {
 
   if (!student) {
     return (
-      <View className="flex-1 bg-gray-50">
+      <View className="flex-1 bg-notion-ui-sidebar dark:bg-notion-darkUi-sidebar">
         <Header
           title="Student Details"
           showBack
           onBack={() => navigation.goBack()}
         />
         <View className="flex-1 items-center justify-center">
-          <View className="bg-white rounded-2xl p-8 border-2 border-dashed border-gray-300">
-            <AlertTriangle size={48} color="#9ca3af" />
-            <Text className="text-gray-900 text-lg font-semibold mt-4">Student not found</Text>
-            <Text className="text-gray-600 text-sm mt-2">
+          <View className="bg-notion-ui-main dark:bg-notion-darkUi-main rounded-2xl p-8 border-2 border-dashed border-notion-bg-grey dark:border-notion-darkBg-grey">
+            <AlertTriangle size={48} color={notionColors.text.grey} />
+            <Text className="text-notion-text-default dark:text-notion-darkText-default text-lg font-semibold mt-4">Student not found</Text>
+            <Text className="text-notion-text-grey dark:text-notion-darkText-grey text-sm mt-2">
               This student may have been deleted
             </Text>
           </View>
@@ -109,7 +111,7 @@ export const StudentDetailScreen: React.FC = () => {
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-notion-ui-sidebar dark:bg-notion-darkUi-sidebar">
       <Header
         title="Student Details"
         showBack
@@ -121,16 +123,16 @@ export const StudentDetailScreen: React.FC = () => {
                 onPress={handleEdit}
                 onPressIn={handleEditPressIn}
                 onPressOut={handleEditPressOut}
-                className="p-2.5 rounded-lg bg-blue-50 active:bg-blue-100"
+                className="p-2.5 rounded-lg bg-notion-bg-blue dark:bg-notion-darkBg-blue active:bg-notion-bg-blue"
               >
-                <Edit size={22} color="#2563eb" />
+                <Edit size={22} color={notionColors.text.blue} />
               </TouchableOpacity>
             </Animated.View>
             <TouchableOpacity
               onPress={handleDeleteRequest}
-              className="p-2.5 rounded-lg bg-red-50 active:bg-red-100"
+              className="p-2.5 rounded-lg bg-notion-bg-red dark:bg-notion-darkBg-red active:bg-notion-bg-red"
             >
-              <Trash2 size={22} color="#ef4444" />
+              <Trash2 size={22} color={notionColors.text.red} />
             </TouchableOpacity>
           </View>
         }
@@ -177,14 +179,14 @@ export const StudentDetailScreen: React.FC = () => {
         }
       >
         <View className="items-center py-4">
-          <View className="bg-red-100 rounded-full p-4 mb-4">
-            <AlertTriangle size={32} color="#ef4444" />
+          <View className="bg-notion-bg-red dark:bg-notion-darkBg-red rounded-full p-4 mb-4">
+            <AlertTriangle size={32} color={notionColors.text.red} />
           </View>
-          <Text className="text-gray-900 text-base mb-2 text-center">
+          <Text className="text-notion-text-default dark:text-notion-darkText-default text-base mb-2 text-center">
             Are you sure you want to delete{' '}
             <Text className="font-bold">{student.studentFullName}</Text>?
           </Text>
-          <Text className="text-gray-600 text-sm text-center">
+          <Text className="text-notion-text-grey dark:text-notion-darkText-grey text-sm text-center">
             This action cannot be undone.
           </Text>
         </View>

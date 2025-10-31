@@ -2,11 +2,14 @@ import './global.css';
 import React from 'react';
 import { NavigationContainer, LinkingOptions } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { View } from 'react-native';
+import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import { AuthProvider } from './src/contexts/AuthContext';
 import { TeacherProvider } from './src/contexts/TeacherContext';
 import { StudentProvider } from './src/contexts/StudentContext';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import Toast from 'react-native-toast-message';
+import { toastConfig } from './src/components/ui/Toast';
 import { Platform, Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -35,10 +38,23 @@ const linking: LinkingOptions<ReactNavigation.RootParamList> = {
 
 const PERSISTENCE_KEY = 'NAVIGATION_STATE';
 
-export default function App() {
+function AppContent() {
+  const { isDark } = useTheme();
   const [isReady, setIsReady] = React.useState(false);
   const [initialState, setInitialState] = React.useState();
   const [linkingEnabled, setLinkingEnabled] = React.useState(false);
+
+  // Apply dark class to document element for web
+  React.useEffect(() => {
+    if (Platform.OS === 'web') {
+      const root = document.documentElement;
+      if (isDark) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+    }
+  }, [isDark]);
 
   React.useEffect(() => {
     const restoreState = async () => {
@@ -72,28 +88,38 @@ export default function App() {
   }
 
   return (
-    <SafeAreaProvider>
-      <NavigationContainer
-        initialState={initialState}
-        onStateChange={(state) => {
-          if (Platform.OS === 'web') {
-            localStorage.setItem(PERSISTENCE_KEY, JSON.stringify(state));
-          } else {
-            AsyncStorage.setItem(PERSISTENCE_KEY, JSON.stringify(state));
-          }
-        }}
-        linking={linkingEnabled ? linking : undefined}
-        fallback={<></>}
-      >
-        <AuthProvider>
-          <TeacherProvider>
-            <StudentProvider>
-              <RootNavigator />
-              <Toast />
-            </StudentProvider>
-          </TeacherProvider>
-        </AuthProvider>
-      </NavigationContainer>
-    </SafeAreaProvider>
+    <View className={isDark ? 'dark' : ''} style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <NavigationContainer
+          initialState={initialState}
+          onStateChange={(state) => {
+            if (Platform.OS === 'web') {
+              localStorage.setItem(PERSISTENCE_KEY, JSON.stringify(state));
+            } else {
+              AsyncStorage.setItem(PERSISTENCE_KEY, JSON.stringify(state));
+            }
+          }}
+          linking={linkingEnabled ? linking : undefined}
+          fallback={<></>}
+        >
+          <AuthProvider>
+            <TeacherProvider>
+              <StudentProvider>
+                <RootNavigator />
+                <Toast config={toastConfig} />
+              </StudentProvider>
+            </TeacherProvider>
+          </AuthProvider>
+        </NavigationContainer>
+      </SafeAreaProvider>
+    </View>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   );
 }

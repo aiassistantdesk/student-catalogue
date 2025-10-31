@@ -8,6 +8,7 @@ import {
   ModalProps as RNModalProps,
 } from 'react-native';
 import { X } from 'lucide-react-native';
+import { useNotionColors } from '../../hooks/useColors';
 
 interface ModalProps extends Omit<RNModalProps, 'visible' | 'onRequestClose'> {
   visible: boolean;
@@ -27,6 +28,8 @@ export const Modal: React.FC<ModalProps> = ({
   size = 'md',
   ...props
 }) => {
+  const notionColors = useNotionColors();
+
   const getSizeClasses = () => {
     switch (size) {
       case 'sm':
@@ -51,13 +54,13 @@ export const Modal: React.FC<ModalProps> = ({
       {...props}
     >
       <View className="flex-1 bg-black/50 justify-center items-center p-4">
-        <View className={`bg-white rounded-2xl w-full ${getSizeClasses()} max-h-5/6`}>
+        <View className={`bg-notion-ui-main dark:bg-notion-darkUi-main rounded-2xl w-full ${getSizeClasses()} max-h-5/6`}>
           {/* Header */}
           {title && (
-            <View className="px-6 py-4 border-b border-gray-200 flex-row items-center justify-between">
-              <Text className="text-xl font-semibold text-gray-900">{title}</Text>
+            <View className="px-6 py-4 border-b border-notion-bg-grey dark:border-notion-darkBg-grey flex-row items-center justify-between">
+              <Text className="text-xl font-semibold text-notion-text-default dark:text-notion-darkText-default">{title}</Text>
               <TouchableOpacity onPress={onClose} className="p-1">
-                <X size={24} color="#6b7280" />
+                <X size={24} color={notionColors.text.grey} />
               </TouchableOpacity>
             </View>
           )}
@@ -69,7 +72,7 @@ export const Modal: React.FC<ModalProps> = ({
 
           {/* Footer */}
           {footer && (
-            <View className="px-6 py-4 border-t border-gray-200">{footer}</View>
+            <View className="px-6 py-4 border-t border-notion-bg-grey dark:border-notion-darkBg-grey">{footer}</View>
           )}
         </View>
       </View>

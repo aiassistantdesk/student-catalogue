@@ -2,7 +2,7 @@
 
 ## ✅ Completed Steps
 
-- [x] Created Firebase project: `classroom-dashboard-3a8c9`
+- [x] Created Firebase project: `student-catalogue`
 - [x] Registered web app in Firebase Console
 - [x] Updated app configuration with Firebase credentials
 - [x] Installed Firebase packages
@@ -11,7 +11,7 @@
 
 ### Step 1: Enable Google Authentication
 
-**Link:** https://console.firebase.google.com/project/classroom-dashboard-3a8c9/authentication
+**Link:** https://console.firebase.google.com/project/student-catalogue/authentication
 
 1. Click **"Authentication"** in the left sidebar
 2. Click **"Get started"** button (if first time)
@@ -28,7 +28,7 @@
 
 ### Step 2: Create Firestore Database
 
-**Link:** https://console.firebase.google.com/project/classroom-dashboard-3a8c9/firestore
+**Link:** https://console.firebase.google.com/project/student-catalogue/firestore
 
 1. Click **"Firestore Database"** in the left sidebar
 2. Click **"Create database"** button
@@ -139,7 +139,7 @@ The app will open automatically, or go to the URL shown in the terminal (usually
 
 ### Check Firestore Data
 
-1. Go to: https://console.firebase.google.com/project/classroom-dashboard-3a8c9/firestore/data
+1. Go to: https://console.firebase.google.com/project/student-catalogue/firestore/data
 2. You should see:
    - `/teachers/{your-user-id}` - Your profile
    - `/students/{student-id}` - Each student you add
@@ -169,7 +169,7 @@ The app will open automatically, or go to the URL shown in the terminal (usually
 
 ## 📊 Monitor Usage
 
-**Dashboard:** https://console.firebase.google.com/project/classroom-dashboard-3a8c9/usage
+**Dashboard:** https://console.firebase.google.com/project/student-catalogue/usage
 
 Monitor your usage to ensure you stay within free tier limits:
 - Authentication: Unlimited

@@ -10,12 +10,12 @@ firebase login
 firebase deploy --only hosting
 
 # 3. Visit your live site
-# https://classroom-dashboard-3a8c9.web.app
+# https://student-catalogue.web.app
 ```
 
 ## Enable Google Sign-In
 
-1. Go to [Firebase Console](https://console.firebase.google.com/project/classroom-dashboard-3a8c9/authentication/providers)
+1. Go to [Firebase Console](https://console.firebase.google.com/project/student-catalogue/authentication/providers)
 2. Click "Get Started" (if needed)
 3. Enable "Google" provider
 4. Save changes
@@ -50,7 +50,7 @@ eas build --platform ios --profile preview
 ## Test Your App
 
 ### Web
-Visit: https://classroom-dashboard-3a8c9.web.app
+Visit: https://student-catalogue.web.app
 
 ### Mobile
 1. Download APK/IPA from EAS dashboard
@@ -104,16 +104,16 @@ eas login
 
 - 📚 Full Guide: [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)
 - ✅ Setup Details: [SETUP_COMPLETE.md](SETUP_COMPLETE.md)
-- 🔥 Firebase Console: https://console.firebase.google.com/project/classroom-dashboard-3a8c9
+- 🔥 Firebase Console: https://console.firebase.google.com/project/student-catalogue
 - 📱 EAS Dashboard: https://expo.dev
 
 ## Your URLs
 
-- **Web App**: https://classroom-dashboard-3a8c9.web.app
-- **Firebase Console**: https://console.firebase.google.com/project/classroom-dashboard-3a8c9
-- **Firebase Auth**: https://console.firebase.google.com/project/classroom-dashboard-3a8c9/authentication
-- **Firebase Storage**: https://console.firebase.google.com/project/classroom-dashboard-3a8c9/storage
-- **Firebase Hosting**: https://console.firebase.google.com/project/classroom-dashboard-3a8c9/hosting
+- **Web App**: https://student-catalogue.web.app
+- **Firebase Console**: https://console.firebase.google.com/project/student-catalogue
+- **Firebase Auth**: https://console.firebase.google.com/project/student-catalogue/authentication
+- **Firebase Storage**: https://console.firebase.google.com/project/student-catalogue/storage
+- **Firebase Hosting**: https://console.firebase.google.com/project/student-catalogue/hosting
 
 ---
 

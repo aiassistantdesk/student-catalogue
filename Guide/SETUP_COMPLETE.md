@@ -8,7 +8,7 @@ Your Classroom Dashboard is now configured for deployment to Firebase Hosting an
 
 1. **Firebase Storage** - Added to [src/config/firebase.ts](src/config/firebase.ts:28)
    - Can now upload student/teacher images
-   - Storage bucket: `classroom-dashboard-3a8c9.firebasestorage.app`
+   - Storage bucket: `student-catalogue.firebasestorage.app`
 
 2. **AuthContext Updated** - Modified [src/contexts/AuthContext.tsx](src/contexts/AuthContext.tsx)
    - Supports BOTH local AsyncStorage AND Firebase Authentication
@@ -37,7 +37,7 @@ Your Classroom Dashboard is now configured for deployment to Firebase Hosting an
      - SPA rewrites configured
      - Cache headers for assets
    - [.firebaserc](.firebaserc) - Project selector
-     - Project: `classroom-dashboard-3a8c9`
+     - Project: `student-catalogue`
 
 3. **Web Build Created**
    - Built successfully to `dist/` folder
@@ -88,7 +88,7 @@ firebase login
 firebase deploy --only hosting
 
 # Your live URL will be:
-# https://classroom-dashboard-3a8c9.web.app
+# https://student-catalogue.web.app
 ```
 
 ### 2. Deploy Security Rules (Recommended)
@@ -125,23 +125,23 @@ eas build --platform ios --profile preview
 You may need to enable services in the Firebase Console:
 
 1. **Authentication**
-   - Go to: https://console.firebase.google.com/project/classroom-dashboard-3a8c9/authentication
+   - Go to: https://console.firebase.google.com/project/student-catalogue/authentication
    - Enable "Google" sign-in provider
    - Add authorized domains (your hosting URL)
 
 2. **Storage**
-   - Go to: https://console.firebase.google.com/project/classroom-dashboard-3a8c9/storage
+   - Go to: https://console.firebase.google.com/project/student-catalogue/storage
    - Click "Get Started" if not enabled
    - Deploy storage rules: `firebase deploy --only storage`
 
 3. **Hosting**
-   - Go to: https://console.firebase.google.com/project/classroom-dashboard-3a8c9/hosting
+   - Go to: https://console.firebase.google.com/project/student-catalogue/hosting
    - View deployment history after first deploy
 
 ## Testing Your Deployment
 
 ### Test Web App
-1. Visit: `https://classroom-dashboard-3a8c9.web.app`
+1. Visit: `https://student-catalogue.web.app`
 2. Click "Sign in with Google"
 3. Create a teacher profile
 4. Add students and test features
@@ -195,8 +195,8 @@ Both methods work together seamlessly!
 
 ## Important URLs
 
-- **Firebase Console**: https://console.firebase.google.com/project/classroom-dashboard-3a8c9
-- **Web App** (after deploy): https://classroom-dashboard-3a8c9.web.app
+- **Firebase Console**: https://console.firebase.google.com/project/student-catalogue
+- **Web App** (after deploy): https://student-catalogue.web.app
 - **EAS Dashboard**: https://expo.dev (after login)
 - **Firebase Docs**: https://firebase.google.com/docs
 - **Expo Docs**: https://docs.expo.dev
@@ -235,6 +235,6 @@ eas build --platform android --profile preview
 ```
 
 Your live web app will be at:
-**https://classroom-dashboard-3a8c9.web.app**
+**https://student-catalogue.web.app**
 
 Good luck with your deployment! 🎓

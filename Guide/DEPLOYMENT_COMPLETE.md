@@ -48,7 +48,7 @@ http://localhost:8081
 4. **This time it should work!** ✅
 
 ### Step 3: Check Firestore Console
-Go to: https://console.firebase.google.com/project/classroom-dashboard-3a8c9/firestore/data
+Go to: https://console.firebase.google.com/project/student-catalogue/firestore/data
 
 You should now see:
 ```
@@ -86,7 +86,7 @@ firebase login
 firebase deploy --only hosting
 ```
 
-Your live URL: **https://classroom-dashboard-3a8c9.web.app**
+Your live URL: **https://student-catalogue.web.app**
 
 ### Build Mobile Apps
 ```bash
@@ -131,8 +131,8 @@ eas build --platform ios --profile preview
 ## 🔧 Technical Details
 
 ### Firebase Project
-- **Project ID**: `classroom-dashboard-3a8c9`
-- **Web URL**: https://classroom-dashboard-3a8c9.web.app
+- **Project ID**: `student-catalogue`
+- **Web URL**: https://student-catalogue.web.app
 - **Region**: `asia-south1`
 
 ### Collections in Firestore

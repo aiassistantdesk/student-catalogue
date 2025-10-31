@@ -289,13 +289,13 @@ Your data is protected by **Firestore Security Rules**:
 View your data in the Firebase Console:
 
 **Firestore Database:**
-https://console.firebase.google.com/project/classroom-dashboard-3a8c9/firestore
+https://console.firebase.google.com/project/student-catalogue/firestore
 
 **Authentication:**
-https://console.firebase.google.com/project/classroom-dashboard-3a8c9/authentication
+https://console.firebase.google.com/project/student-catalogue/authentication
 
 **Storage:**
-https://console.firebase.google.com/project/classroom-dashboard-3a8c9/storage
+https://console.firebase.google.com/project/student-catalogue/storage
 
 ---
 

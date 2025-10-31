@@ -15,7 +15,7 @@ const isValidMobile = (value: string): boolean => {
 export const studentSchema = z.object({
   // Basic Information
   rollNo: z.string().min(1, 'Roll number is required'),
-  registerName: z.string().min(1, 'Register name is required'),
+  registerNumber: z.string().min(1, 'Register number is required'),
   studentFullName: z.string().min(2, 'Full name must be at least 2 characters'),
 
   // Class Information

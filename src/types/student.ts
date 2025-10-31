@@ -14,7 +14,7 @@ export interface Student {
 
   // Basic Information
   rollNo: string;
-  registerName: string;
+  registerNumber: string;
   studentFullName: string;
 
   // Class Information

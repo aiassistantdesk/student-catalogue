@@ -44,7 +44,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({
     defaultValues: initialData
       ? {
           rollNo: initialData.rollNo,
-          registerName: initialData.registerName,
+          registerNumber: initialData.registerNumber,
           studentFullName: initialData.studentFullName,
           classStandard: initialData.classStandard,
           division: initialData.division,
@@ -78,15 +78,6 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         },
   });
 
-  // Watch student full name for auto-fill register name
-  const studentFullName = watch('studentFullName');
-
-  // Auto-fill register name from full name
-  useEffect(() => {
-    if (studentFullName && mode === 'add' && !watch('registerName')) {
-      setValue('registerName', studentFullName);
-    }
-  }, [studentFullName, mode, setValue, watch]);
 
   // Initialize date dropdowns from initialData
   useEffect(() => {
@@ -126,7 +117,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({
     { label: 'OBC', value: 'OBC' },
     { label: 'SC', value: 'SC' },
     { label: 'ST', value: 'ST' },
-    { label: 'EWS', value: 'EWS' },
+    { label: 'NT', value: 'NT' },
     { label: 'Other', value: 'Other' },
   ];
 
@@ -177,15 +168,15 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       <View className={`${color} rounded-lg p-2 mr-2.5`}>
         <Icon size={18} color="#ffffff" />
       </View>
-      <Text className="text-base font-bold text-gray-900">{title}</Text>
+      <Text className="text-base font-bold text-notion-text-default dark:text-notion-darkText-default">{title}</Text>
     </View>
   );
 
   return (
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
       {/* Section 1: Basic Information */}
-      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
-        <SectionHeader icon={User} title="Basic Information" color="bg-blue-500" />
+      <View className="bg-notion-ui-main dark:bg-notion-darkUi-main rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={User} title="Basic Information" color="bg-notion-text-blue dark:bg-notion-darkText-blue" />
 
       <Controller
         control={control}
@@ -204,15 +195,15 @@ export const StudentForm: React.FC<StudentFormProps> = ({
 
       <Controller
         control={control}
-        name="registerName"
+        name="registerNumber"
         render={({ field: { onChange, value } }) => (
           <Input
-            label="Register Name"
+            label="Register Number"
             value={value}
             onChangeText={onChange}
-            error={errors.registerName?.message}
+            error={errors.registerNumber?.message}
             required
-            placeholder="Enter register name"
+            placeholder="Enter register number"
           />
         )}
       />
@@ -234,8 +225,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       </View>
 
       {/* Section 2: Class Information */}
-      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
-        <SectionHeader icon={School} title="Class Information" color="bg-purple-500" />
+      <View className="bg-notion-ui-main dark:bg-notion-darkUi-main rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={School} title="Class Information" color="bg-notion-text-purple dark:bg-notion-darkText-purple" />
 
       <View className="flex-row space-x-3">
         <View className="flex-1">
@@ -290,8 +281,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       </View>
 
       {/* Section 3: Government IDs */}
-      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
-        <SectionHeader icon={FileText} title="Government IDs" color="bg-indigo-500" />
+      <View className="bg-notion-ui-main dark:bg-notion-darkUi-main rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={FileText} title="Government IDs" color="bg-notion-text-purple dark:bg-notion-darkText-purple" />
 
       <Controller
         control={control}
@@ -358,8 +349,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       </View>
 
       {/* Section 4: Personal Information */}
-      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
-        <SectionHeader icon={Heart} title="Personal Information" color="bg-pink-500" />
+      <View className="bg-notion-ui-main dark:bg-notion-darkUi-main rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={Heart} title="Personal Information" color="bg-notion-text-pink dark:bg-notion-darkText-pink" />
 
       <Controller
         control={control}
@@ -377,8 +368,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       />
 
       <View className="mb-4">
-        <Text className="text-sm font-medium text-gray-700 mb-2">
-          Birth Date (DD-MM-YYYY) <Text className="text-red-500">*</Text>
+        <Text className="text-sm font-medium text-notion-text-default dark:text-notion-darkText-default mb-2">
+          Birth Date (DD-MM-YYYY) <Text className="text-notion-text-red dark:text-notion-darkText-red">*</Text>
         </Text>
         <View className="flex-row space-x-2">
           <View className="flex-1">
@@ -510,8 +501,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       </View>
 
       {/* Section 5: Physical Attributes */}
-      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
-        <SectionHeader icon={Ruler} title="Physical Attributes" color="bg-orange-500" />
+      <View className="bg-notion-ui-main dark:bg-notion-darkUi-main rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={Ruler} title="Physical Attributes" color="bg-notion-text-orange dark:bg-notion-darkText-orange" />
 
       <View className="flex-row space-x-3">
         <View className="flex-1">
@@ -551,8 +542,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       </View>
 
       {/* Section 6: Family Details */}
-      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
-        <SectionHeader icon={Users} title="Family Details" color="bg-green-500" />
+      <View className="bg-notion-ui-main dark:bg-notion-darkUi-main rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={Users} title="Family Details" color="bg-notion-text-green dark:bg-notion-darkText-green" />
 
       <Controller
         control={control}
@@ -621,8 +612,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       </View>
 
       {/* Section 7: Address */}
-      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
-        <SectionHeader icon={MapPin} title="Address Information" color="bg-cyan-500" />
+      <View className="bg-notion-ui-main dark:bg-notion-darkUi-main rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={MapPin} title="Address Information" color="bg-notion-text-blue dark:bg-notion-darkText-blue" />
 
       <Controller
         control={control}
@@ -643,8 +634,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       </View>
 
       {/* Section 8: Financial Information */}
-      <View className="bg-white rounded-2xl p-4 mb-3" style={shadows.sm}>
-        <SectionHeader icon={Wallet} title="Financial Information" color="bg-emerald-500" />
+      <View className="bg-notion-ui-main dark:bg-notion-darkUi-main rounded-2xl p-4 mb-3" style={shadows.sm}>
+        <SectionHeader icon={Wallet} title="Financial Information" color="bg-notion-text-green dark:bg-notion-darkText-green" />
 
       <Controller
         control={control}

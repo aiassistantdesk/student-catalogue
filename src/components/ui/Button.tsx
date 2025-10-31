@@ -8,6 +8,7 @@ import {
   View
 } from 'react-native';
 import { shadows, ShadowSize } from '../../theme/shadows';
+import { useColors } from '../../hooks/useColors';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost' | 'success';
 type ButtonSize = 'sm' | 'md' | 'lg';
@@ -38,6 +39,7 @@ export const Button: React.FC<ButtonProps> = ({
   onPressOut,
   ...props
 }) => {
+  const colors = useColors();
   const [scaleValue] = useState(new Animated.Value(1));
 
   const handlePressIn = (event: any) => {
@@ -63,19 +65,19 @@ export const Button: React.FC<ButtonProps> = ({
   const getVariantClasses = () => {
     switch (variant) {
       case 'primary':
-        return 'bg-blue-600';
+        return 'bg-notion-text-blue dark:bg-notion-darkText-blue';
       case 'secondary':
-        return 'bg-gray-600';
+        return 'bg-notion-text-grey dark:bg-notion-darkText-grey';
       case 'outline':
-        return 'bg-transparent border-2 border-blue-600';
+        return 'bg-transparent border-2 border-notion-text-blue dark:border-notion-darkText-blue';
       case 'danger':
-        return 'bg-red-600';
+        return 'bg-notion-text-red dark:bg-notion-darkText-red';
       case 'success':
-        return 'bg-green-600';
+        return 'bg-notion-text-green dark:bg-notion-darkText-green';
       case 'ghost':
         return 'bg-transparent';
       default:
-        return 'bg-blue-600';
+        return 'bg-notion-text-blue dark:bg-notion-darkText-blue';
     }
   };
 
@@ -100,9 +102,9 @@ export const Button: React.FC<ButtonProps> = ({
       case 'success':
         return 'text-white';
       case 'outline':
-        return 'text-blue-600';
+        return 'text-notion-text-blue dark:text-notion-darkText-blue';
       case 'ghost':
-        return 'text-gray-700';
+        return 'text-notion-text-default dark:text-notion-darkText-grey';
       default:
         return 'text-white';
     }
@@ -149,7 +151,7 @@ export const Button: React.FC<ButtonProps> = ({
         {loading ? (
           <ActivityIndicator
             size="small"
-            color={variant === 'outline' || variant === 'ghost' ? '#2563eb' : '#ffffff'}
+            color={variant === 'outline' || variant === 'ghost' ? colors.primary : '#ffffff'}
           />
         ) : (
           <View className="flex-row items-center justify-center">

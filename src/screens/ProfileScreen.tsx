@@ -5,10 +5,12 @@ import { ArrowLeft } from 'lucide-react-native';
 import { useTeacher } from '../contexts/TeacherContext';
 import { TeacherForm, TeacherFormData } from '../components/teachers/TeacherForm';
 import { toast } from '../components/ui/Toast';
+import { useNotionColors } from '../hooks/useColors';
 
 export const ProfileScreen: React.FC = () => {
   const navigation = useNavigation();
   const { teacher, updateTeacherProfile } = useTeacher();
+  const notionColors = useNotionColors();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleUpdateProfile = async (data: TeacherFormData) => {
@@ -29,24 +31,26 @@ export const ProfileScreen: React.FC = () => {
 
   if (!teacher) {
     return (
-      <View className="flex-1 bg-gray-900 justify-center items-center">
-        <Text className="text-gray-400">No profile data available</Text>
+      <View className="flex-1 bg-notion-ui-main dark:bg-notion-darkUi-main justify-center items-center">
+        <Text className="text-notion-text-grey dark:text-notion-darkText-grey">No profile data available</Text>
       </View>
     );
   }
 
   return (
-    <ScrollView className="flex-1 bg-gray-900">
+    <ScrollView className="flex-1 bg-notion-ui-sidebar dark:bg-notion-darkUi-sidebar">
       {/* Header */}
-      <View className="px-6 pt-12 pb-6 bg-gray-800">
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          className="mb-4"
-        >
-          <ArrowLeft size={24} color="#fff" />
-        </TouchableOpacity>
-        <Text className="text-3xl font-bold text-white mb-2">Edit Profile</Text>
-        <Text className="text-lg text-gray-400">
+      <View className="px-6 pt-12 pb-6 bg-notion-ui-main dark:bg-notion-darkUi-main border-b border-notion-bg-grey dark:border-notion-darkBg-grey">
+        <View className="flex-row items-center mb-4">
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            className="w-10 h-10 rounded-full bg-notion-bg-grey dark:bg-notion-darkBg-grey items-center justify-center mr-3"
+          >
+            <ArrowLeft size={20} color={notionColors.text.default} />
+          </TouchableOpacity>
+          <Text className="text-3xl font-bold text-notion-text-default dark:text-notion-darkText-default">Edit Profile</Text>
+        </View>
+        <Text className="text-base text-notion-text-grey dark:text-notion-darkText-grey">
           Update your teacher information
         </Text>
       </View>

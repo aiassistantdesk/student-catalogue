@@ -22,9 +22,9 @@ export const RootNavigator: React.FC = () => {
   if (authLoading || (isAuthenticated && teacherLoading)) {
     console.log('RootNavigator: Loading...', { authLoading, teacherLoading, isAuthenticated });
     return (
-      <View style={{ flex: 1, backgroundColor: '#1f2937', justifyContent: 'center', alignItems: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: '#ffffff', justifyContent: 'center', alignItems: 'center' }}>
         <ActivityIndicator size="large" color="#3b82f6" />
-        <Text style={{ marginTop: 16, color: '#9ca3af' }}>Loading...</Text>
+        <Text style={{ marginTop: 16, color: '#6b7280' }}>Loading...</Text>
       </View>
     );
   }
