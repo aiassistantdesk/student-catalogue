@@ -24,7 +24,7 @@ export const studentSchema = z.object({
   academicYear: z.string().min(1, 'Academic year is required'),
 
   // Government IDs
-  saralId: z.string().min(1, 'Saral ID is required'),
+  saralId: z.string().optional(),
   aparId: z.string().min(1, 'Apar ID is required'),
   penNo: z.string().min(1, 'PEN number is required'),
   aadhaarNo: z
@@ -43,9 +43,7 @@ export const studentSchema = z.object({
     required_error: 'Gender is required',
   }),
   birthDate: z.string().min(1, 'Birth date is required'),
-  bloodGroup: z.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], {
-    required_error: 'Blood group is required',
-  }),
+  bloodGroup: z.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']).optional(),
 
   // Family Information
   studentFatherName: z.string().min(2, 'Father name must be at least 2 characters'),

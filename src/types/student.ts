@@ -23,20 +23,20 @@ export interface Student {
   academicYear: string; // e.g., "2024-2025", "2025-2026"
 
   // Government IDs
-  saralId: string;
+  saralId?: string;
   aparId: string;
   penNo: string;
   aadhaarNo: string;
 
   // Physical Attributes
-  studentWeight: string; // in kg
-  studentHeight: string; // in cm
+  studentWeight?: string; // in kg
+  studentHeight?: string; // in cm
 
   // Personal Information
   gender: Gender;
   birthDate: string; // ISO date string
   age: number; // Auto-calculated from birthDate
-  bloodGroup: BloodGroup;
+  bloodGroup?: BloodGroup;
 
   // Family Information
   studentFatherName: string;
@@ -47,14 +47,14 @@ export interface Student {
   // Cultural Information
   motherTongue: string;
   religion: string;
-  caste: string;
+  caste?: string;
   casteCategory: CasteCategory;
 
   // Address
-  fullAddress: string;
+  fullAddress?: string;
 
   // Financial
-  studentBankAccountNo: string;
+  studentBankAccountNo?: string;
 
   // Additional
   notes?: string;

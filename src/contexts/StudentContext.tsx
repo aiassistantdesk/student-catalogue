@@ -266,7 +266,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
         (student) =>
           matchesSearch(student.studentFullName, filters.searchQuery!) ||
           matchesSearch(student.rollNo, filters.searchQuery!) ||
-          matchesSearch(student.saralId, filters.searchQuery!) ||
+          matchesSearch(student.saralId || '', filters.searchQuery!) ||
           matchesSearch(student.aadhaarNo, filters.searchQuery!)
       );
     }

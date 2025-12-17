@@ -62,7 +62,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({
           studentMotherName: initialData.studentMotherName,
           fatherMobileNo: initialData.fatherMobileNo,
           motherMobileNo: initialData.motherMobileNo,
-          motherTongue: initialData.motherTongue,
+          motherTongue: initialData.motherTongue as 'Hindi' | 'Marathi',
           religion: initialData.religion,
           caste: initialData.caste,
           casteCategory: initialData.casteCategory,
@@ -289,11 +289,10 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         name="saralId"
         render={({ field: { onChange, value } }) => (
           <Input
-            label="Saral ID"
+            label="Saral ID (Optional)"
             value={value}
             onChangeText={onChange}
             error={errors.saralId?.message}
-            required
             placeholder="Enter Saral ID"
           />
         )}
@@ -429,12 +428,11 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         name="bloodGroup"
         render={({ field: { onChange, value } }) => (
           <Select
-            label="Blood Group"
-            value={value}
+            label="Blood Group (Optional)"
+            value={value || ''}
             options={bloodGroupOptions}
             onChange={onChange}
             error={errors.bloodGroup?.message}
-            required
           />
         )}
       />
